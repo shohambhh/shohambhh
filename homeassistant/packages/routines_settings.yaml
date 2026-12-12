@@ -1,0 +1,97 @@
+# ============================================================
+#  הגדרות האוטומציות – כל הערכים כאן ניתנים לשינוי מהדשבורד
+#  (לשונית "אוטומציות"), בלי לגעת בקוד.
+# ============================================================
+
+input_boolean:
+  # ---------------- שבת ----------------
+  shabbat_mode:                { name: "מצב שבת",                         icon: mdi:candle }
+  shabbat_auto:                { name: "הפעלת מצב שבת אוטומטית",          icon: mdi:calendar-star }
+  shabbat_plata:               { name: "הדלקת פלטה לפני שבת",             icon: mdi:stove }
+  shabbat_boiler:              { name: "הדלקת דוד לפני שבת",              icon: mdi:water-boiler }
+  shabbat_close_shutters:      { name: "סגירת תריסים בכניסת שבת",         icon: mdi:window-shutter }
+  shabbat_lights_on:           { name: "הדלקת אורות שבת בכניסה",          icon: mdi:lightbulb-group }
+  shabbat_lights_off_night:    { name: "כיבוי אורות שבת בלילה",           icon: mdi:lightbulb-off }
+  shabbat_lights_on_morning:   { name: "הדלקת אורות שבת בבוקר",           icon: mdi:weather-sunset-up }
+  shabbat_boiler_motzash:      { name: "הדלקת דוד לקראת מוצאי שבת",       icon: mdi:shower-head }
+
+  # ---------------- יציאה / כניסה ----------------
+  away_lights_off:             { name: "כיבוי כל האורות ביציאה",          icon: mdi:lightbulb-off }
+  away_ac_off:                 { name: "כיבוי מזגנים ביציאה",             icon: mdi:air-conditioner }
+  away_close_shutters:         { name: "סגירת תריסים ביציאה",             icon: mdi:window-shutter }
+  away_boiler_off:             { name: "כיבוי דוד ביציאה",                icon: mdi:water-boiler-off }
+  arrive_entrance_light:       { name: "הדלקת אור כניסה (בחושך)",         icon: mdi:lightbulb-on }
+  arrive_living_room_light:    { name: "הדלקת סלון (בחושך)",              icon: mdi:sofa }
+  arrive_ac_on:                { name: "הפעלת מזגן סלון בהגעה",           icon: mdi:air-conditioner }
+  arrive_open_shutters:        { name: "פתיחת תריס סלון (ביום)",          icon: mdi:window-shutter-open }
+
+  # ---------------- לילה טוב / בוקר טוב ----------------
+  good_night_auto:             { name: "לילה טוב – אוטומטי בשעה קבועה",   icon: mdi:weather-night }
+  good_night_close_shutters:   { name: "לילה טוב – סגירת תריסים",         icon: mdi:window-shutter }
+  good_night_night_light:      { name: "לילה טוב – מנורת לילה דולקת",     icon: mdi:lamp }
+  good_night_ac_off:           { name: "לילה טוב – כיבוי מזגני סלון",      icon: mdi:air-conditioner }
+  good_morning_auto:           { name: "בוקר טוב – אוטומטי בשעה קבועה",   icon: mdi:weather-sunny }
+  good_morning_weekend:        { name: "בוקר טוב – גם בשישי",             icon: mdi:calendar-weekend }
+  good_morning_open_shutters:  { name: "בוקר טוב – פתיחת תריסים",         icon: mdi:window-shutter-open }
+  good_morning_kitchen_light:  { name: "בוקר טוב – אור במטבח",            icon: mdi:coffee }
+  good_morning_boiler:         { name: "בוקר טוב – הדלקת דוד",            icon: mdi:water-boiler }
+
+input_number:
+  shabbat_prep_minutes:
+    name: "דקות לפני כניסת שבת (פלטה/דוד)"
+    icon: mdi:timer-sand
+    min: 0
+    max: 240
+    step: 5
+    mode: slider
+    unit_of_measurement: "דק'"
+  shabbat_shutter_position:
+    name: "מיקום תריסים בשבת"
+    icon: mdi:window-shutter
+    min: 0
+    max: 100
+    step: 5
+    unit_of_measurement: "%"
+  good_morning_shutter_position:
+    name: "פתיחת תריסים בבוקר"
+    icon: mdi:window-shutter-open
+    min: 0
+    max: 100
+    step: 5
+    unit_of_measurement: "%"
+  boiler_duration_minutes:
+    name: "משך הפעלת דוד"
+    icon: mdi:timer-outline
+    min: 10
+    max: 120
+    step: 5
+    unit_of_measurement: "דק'"
+  away_delay_minutes:
+    name: "המתנה לפני מצב יציאה"
+    icon: mdi:timer-outline
+    min: 0
+    max: 30
+    step: 1
+    unit_of_measurement: "דק'"
+
+input_datetime:
+  shabbat_lights_off_time:
+    name: "שעת כיבוי אורות שבת"
+    has_date: false
+    has_time: true
+  shabbat_lights_on_time:
+    name: "שעת הדלקת אורות שבת בבוקר"
+    has_date: false
+    has_time: true
+  shabbat_boiler_time:
+    name: "שעת הדלקת דוד בשבת"
+    has_date: false
+    has_time: true
+  good_night_time:
+    name: "שעת לילה טוב"
+    has_date: false
+    has_time: true
+  good_morning_time:
+    name: "שעת בוקר טוב"
+    has_date: false
+    has_time: true

@@ -1,0 +1,56 @@
+# ============================================================
+#  תאריך לועזי + תאריך עברי + זמני שבת
+#
+#  דורש את האינטגרציה "Jewish Calendar" (לוח שנה עברי):
+#  הגדרות > מכשירים ושירותים > הוסף אינטגרציה > Jewish Calendar
+#  שפה: עברית | ישראל: כן | דקות לפני שקיעה להדלקת נרות: 18 (ירושלים 40)
+#
+#  אם מזהי הישויות אצלכם שונים – מתקנים רק כאן, והדשבורד ימשיך לעבוד.
+# ============================================================
+
+template:
+  - sensor:
+      - name: "Gregorian Date He"
+        unique_id: gregorian_date_he
+        icon: mdi:calendar
+        state: >
+          {% set days = ['שני','שלישי','רביעי','חמישי','שישי','שבת','ראשון'] %}
+          {% set months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי',
+                           'אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'] %}
+          {% set d = now() %}
+          {% if d.weekday() == 5 %}שבת{% else %}יום {{ days[d.weekday()] }}{% endif %}, {{ d.day }} ב{{ months[d.month - 1] }} {{ d.year }}
+
+      - name: "Hebrew Date"
+        unique_id: hebrew_date_display
+        icon: mdi:star-david
+        state: "{{ states('sensor.jewish_calendar_date') }}"
+
+      - name: "Torah Portion"
+        unique_id: torah_portion_display
+        icon: mdi:book-open-variant
+        state: "{{ states('sensor.jewish_calendar_weekly_torah_portion') }}"
+
+      - name: "Jewish Holiday"
+        unique_id: jewish_holiday_display
+        icon: mdi:candelabra
+        state: "{{ states('sensor.jewish_calendar_holiday') }}"
+
+      - name: "Candle Lighting"
+        unique_id: candle_lighting_display
+        device_class: timestamp
+        icon: mdi:candle
+        state: "{{ states('sensor.jewish_calendar_upcoming_candle_lighting') }}"
+        availability: "{{ has_value('sensor.jewish_calendar_upcoming_candle_lighting') }}"
+
+      - name: "Havdalah"
+        unique_id: havdalah_display
+        device_class: timestamp
+        icon: mdi:weather-night
+        state: "{{ states('sensor.jewish_calendar_upcoming_havdalah') }}"
+        availability: "{{ has_value('sensor.jewish_calendar_upcoming_havdalah') }}"
+
+  - binary_sensor:
+      - name: "Shabbat Or Holiday"
+        unique_id: shabbat_or_holiday
+        icon: mdi:candle
+        state: "{{ is_state('binary_sensor.jewish_calendar_issur_melacha_in_effect', 'on') }}"

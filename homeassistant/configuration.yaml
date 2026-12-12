@@ -1,0 +1,27 @@
+# ============================================================
+#  configuration.yaml – דשבורד "הבית החם"
+#  הוסיפו את החלקים האלה לקובץ configuration.yaml הקיים שלכם
+# ============================================================
+
+default_config:
+
+homeassistant:
+  # כל קבצי ה-YAML בתיקיית packages נטענים אוטומטית
+  packages: !include_dir_named packages
+
+frontend:
+  # ערכות נושא – "בית חם" (Warm Home)
+  themes: !include_dir_merge_named themes
+
+lovelace:
+  dashboards:
+    dashboard-home:
+      mode: yaml
+      filename: dashboards/warm_home.yaml
+      title: הבית
+      icon: mdi:home-heart
+      show_in_sidebar: true
+
+# אוטומציות וסקריפטים – נשמרים בקבצים שניתנים לעריכה מתוך הממשק
+automation: !include automations.yaml
+script: !include scripts.yaml

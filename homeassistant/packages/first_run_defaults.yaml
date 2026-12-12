@@ -1,0 +1,84 @@
+# ============================================================
+#  ערכי ברירת מחדל – נטענים פעם אחת בלבד, בהפעלה הראשונה.
+#  אחרי זה Home Assistant זוכר את מה ששיניתם בדשבורד גם אחרי הפעלה מחדש.
+#  כדי לאפס להגדרות היצרן: כבו את "ברירות מחדל נטענו" והפעילו מחדש.
+# ============================================================
+input_boolean:
+  defaults_applied: { name: "ברירות מחדל נטענו", icon: mdi:check-decagram }
+
+automation:
+  - id: warm_home_first_run_defaults
+    alias: "System - Apply Defaults"
+    description: "טעינת ערכי ברירת מחדל בהפעלה הראשונה"
+    triggers:
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.defaults_applied
+        state: "off"
+    actions:
+      - action: input_number.set_value
+        target: { entity_id: input_number.electricity_rate }
+        data: { value: 0.6352 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.electricity_fixed_charge }
+        data: { value: 30.17 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.billing_period_days }
+        data: { value: 60 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.shabbat_prep_minutes }
+        data: { value: 60 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.shabbat_shutter_position }
+        data: { value: 20 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.good_morning_shutter_position }
+        data: { value: 70 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.boiler_duration_minutes }
+        data: { value: 40 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.away_delay_minutes }
+        data: { value: 3 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.demo_house_power }
+        data: { value: 850 }
+      - action: input_datetime.set_datetime
+        target: { entity_id: input_datetime.shabbat_lights_off_time }
+        data: { time: "23:30:00" }
+      - action: input_datetime.set_datetime
+        target: { entity_id: input_datetime.shabbat_lights_on_time }
+        data: { time: "07:30:00" }
+      - action: input_datetime.set_datetime
+        target: { entity_id: input_datetime.shabbat_boiler_time }
+        data: { time: "16:00:00" }
+      - action: input_datetime.set_datetime
+        target: { entity_id: input_datetime.good_night_time }
+        data: { time: "23:00:00" }
+      - action: input_datetime.set_datetime
+        target: { entity_id: input_datetime.good_morning_time }
+        data: { time: "06:45:00" }
+      - action: input_boolean.turn_on
+        target:
+          entity_id:
+            - input_boolean.shabbat_auto
+            - input_boolean.shabbat_plata
+            - input_boolean.shabbat_boiler
+            - input_boolean.shabbat_close_shutters
+            - input_boolean.shabbat_lights_on
+            - input_boolean.shabbat_lights_off_night
+            - input_boolean.shabbat_lights_on_morning
+            - input_boolean.away_lights_off
+            - input_boolean.away_ac_off
+            - input_boolean.away_boiler_off
+            - input_boolean.arrive_entrance_light
+            - input_boolean.arrive_living_room_light
+            - input_boolean.good_night_close_shutters
+            - input_boolean.good_night_night_light
+            - input_boolean.good_night_ac_off
+            - input_boolean.good_morning_open_shutters
+            - input_boolean.good_morning_kitchen_light
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.defaults_applied }

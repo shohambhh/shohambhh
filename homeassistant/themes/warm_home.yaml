@@ -1,0 +1,113 @@
+# ============================================================
+#  ערכת נושא "בית חם" – גווני טרקוטה, ענבר, קרם ועץ
+#  הפעלה: פרופיל משתמש > ערכת נושא > Warm Home
+# ============================================================
+Warm Home:
+  # ---------- טיפוגרפיה ----------
+  primary-font-family: "Heebo, Rubik, Assistant, 'Segoe UI', system-ui, sans-serif"
+  paper-font-common-base_-_font-family: "var(--primary-font-family)"
+
+  # ---------- צורה ----------
+  ha-card-border-radius: "22px"
+  ha-card-border-width: "0px"
+  ha-card-box-shadow: "0 6px 20px rgba(120, 70, 30, 0.10)"
+  ha-tile-icon-border-radius: "14px"
+
+  modes:
+    light:
+      # צבעי בסיס
+      primary-color: "#C2643A"          # טרקוטה
+      accent-color: "#E3A247"           # ענבר
+      light-primary-color: "#F3C9A8"
+      dark-primary-color: "#9A4A26"
+
+      # רקע
+      lovelace-background: "linear-gradient(160deg, #FBF3E8 0%, #F6E6D3 55%, #F1D9C2 100%) fixed"
+      primary-background-color: "#FBF3E8"
+      secondary-background-color: "#F4E7D8"
+      card-background-color: "rgba(255, 251, 245, 0.92)"
+      ha-card-background: "rgba(255, 251, 245, 0.92)"
+
+      # טקסט
+      primary-text-color: "#3F2A1E"
+      secondary-text-color: "#8A6B57"
+      disabled-text-color: "#C2A995"
+      divider-color: "rgba(140, 95, 60, 0.15)"
+
+      # סרגל עליון וצד
+      app-header-background-color: "#FBF3E8"
+      app-header-text-color: "#3F2A1E"
+      sidebar-background-color: "#F6E9DA"
+      sidebar-selected-icon-color: "#C2643A"
+      sidebar-selected-text-color: "#C2643A"
+
+      # מצבי ישויות
+      state-icon-color: "#A0795C"
+      state-active-color: "#E39B3F"
+      state-light-on-color: "#F0A93B"
+      state-switch-on-color: "#C2643A"
+      state-cover-open-color: "#D98A4E"
+      state-climate-cool-color: "#6FA3A8"
+      state-climate-heat-color: "#D2603C"
+      state-input_boolean-on-color: "#C2643A"
+      state-automation-on-color: "#C2643A"
+      state-person-home-color: "#7C9A5E"
+
+      # מתגים וסליידרים
+      switch-checked-color: "#C2643A"
+      switch-checked-button-color: "#C2643A"
+      switch-checked-track-color: "#E8B48F"
+      slider-color: "#C2643A"
+      slider-bar-color: "#F0D3BC"
+
+      # צבעי עזר לכרטיסים
+      energy-grid-consumption-color: "#C2643A"
+      success-color: "#7C9A5E"
+      warning-color: "#E3A247"
+      error-color: "#B8432F"
+      info-color: "#8C7A6B"
+
+    dark:
+      primary-color: "#E08A57"
+      accent-color: "#F0B65E"
+      light-primary-color: "#6B3B22"
+      dark-primary-color: "#F3C9A8"
+
+      lovelace-background: "linear-gradient(160deg, #241913 0%, #2E1F17 55%, #3A271B 100%) fixed"
+      primary-background-color: "#241913"
+      secondary-background-color: "#2E1F17"
+      card-background-color: "rgba(52, 36, 26, 0.92)"
+      ha-card-background: "rgba(52, 36, 26, 0.92)"
+
+      primary-text-color: "#F6E7D6"
+      secondary-text-color: "#C9A98F"
+      disabled-text-color: "#7A6352"
+      divider-color: "rgba(240, 200, 160, 0.12)"
+
+      app-header-background-color: "#241913"
+      app-header-text-color: "#F6E7D6"
+      sidebar-background-color: "#2A1D15"
+      sidebar-selected-icon-color: "#E08A57"
+      sidebar-selected-text-color: "#E08A57"
+
+      state-icon-color: "#C9A98F"
+      state-active-color: "#F0B65E"
+      state-light-on-color: "#F5B54A"
+      state-switch-on-color: "#E08A57"
+      state-cover-open-color: "#E39A62"
+      state-climate-cool-color: "#82B6BA"
+      state-climate-heat-color: "#E07650"
+      state-input_boolean-on-color: "#E08A57"
+      state-automation-on-color: "#E08A57"
+      state-person-home-color: "#97B57A"
+
+      switch-checked-color: "#E08A57"
+      switch-checked-button-color: "#E08A57"
+      switch-checked-track-color: "#8A4F30"
+      slider-color: "#E08A57"
+      slider-bar-color: "#5A3A28"
+
+      success-color: "#97B57A"
+      warning-color: "#F0B65E"
+      error-color: "#E0644A"
+      info-color: "#B8A493"

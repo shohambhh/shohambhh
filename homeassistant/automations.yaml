@@ -1,0 +1,202 @@
+# ============================================================
+#  אוטומציות – ניתנות לעריכה מתוך הממשק: הגדרות > אוטומציות וסצנות
+#  את הזמנים והאפשרויות משנים בקלות מהדשבורד, לשונית "אוטומציות".
+# ============================================================
+
+# ======================== שבת וחג ========================
+- id: shabbat_prep
+  alias: "Shabbat - Prep (Plata & Boiler)"
+  description: "הכנה לשבת: מדליק פלטה ודוד X דקות לפני הדלקת נרות"
+  mode: single
+  triggers:
+    - trigger: template
+      value_template: >
+        {% set c = states('sensor.candle_lighting') %}
+        {% if c in ['unknown', 'unavailable', 'none', ''] %}false{% else %}
+          {% set c = as_datetime(c) %}
+          {% set prep = states('input_number.shabbat_prep_minutes') | int(60) %}
+          {{ c - timedelta(minutes=prep) <= now() < c }}
+        {% endif %}
+  conditions:
+    - condition: state
+      entity_id: input_boolean.shabbat_auto
+      state: "on"
+  actions:
+    - if:
+        - condition: state
+          entity_id: input_boolean.shabbat_plata
+          state: "on"
+      then:
+        - action: switch.turn_on
+          target: { entity_id: switch.plata }
+    - if:
+        - condition: state
+          entity_id: input_boolean.shabbat_boiler
+          state: "on"
+      then:
+        - action: script.turn_on
+          target: { entity_id: script.boiler_timer }
+
+- id: shabbat_start
+  alias: "Shabbat - Start"
+  description: "כניסת שבת / חג – מפעיל מצב שבת (לפי לוח השנה העברי)"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.shabbat_or_holiday
+      to: "on"
+  conditions:
+    - condition: state
+      entity_id: input_boolean.shabbat_auto
+      state: "on"
+  actions:
+    - action: script.shabbat_start
+
+- id: shabbat_end
+  alias: "Shabbat - End"
+  description: "צאת שבת / חג – מכבה מצב שבת ופלטה ומדליק אור"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.shabbat_or_holiday
+      from: "on"
+      to: "off"
+  conditions:
+    - condition: state
+      entity_id: input_boolean.shabbat_auto
+      state: "on"
+  actions:
+    - action: script.shabbat_end
+
+- id: shabbat_lights_off_night
+  alias: "Shabbat - Lights Off at Night"
+  description: "כיבוי אורות שבת בשעה שנקבעה בדשבורד"
+  mode: single
+  triggers:
+    - trigger: time
+      at: input_datetime.shabbat_lights_off_time
+  conditions:
+    - condition: state
+      entity_id: input_boolean.shabbat_mode
+      state: "on"
+    - condition: state
+      entity_id: input_boolean.shabbat_lights_off_night
+      state: "on"
+  actions:
+    - action: light.turn_off
+      target: { entity_id: group.shabbat_lights }
+
+- id: shabbat_lights_on_morning
+  alias: "Shabbat - Lights On in the Morning"
+  description: "הדלקת אורות שבת בבוקר בשעה שנקבעה"
+  mode: single
+  triggers:
+    - trigger: time
+      at: input_datetime.shabbat_lights_on_time
+  conditions:
+    - condition: state
+      entity_id: input_boolean.shabbat_mode
+      state: "on"
+    - condition: state
+      entity_id: input_boolean.shabbat_lights_on_morning
+      state: "on"
+  actions:
+    - action: light.turn_on
+      target: { entity_id: group.shabbat_lights }
+
+- id: shabbat_boiler_afternoon
+  alias: "Shabbat - Boiler Before Motzash"
+  description: "הדלקת דוד בשבת אחה\"צ, כדי שיהיו מים חמים במוצאי שבת"
+  mode: single
+  triggers:
+    - trigger: time
+      at: input_datetime.shabbat_boiler_time
+  conditions:
+    - condition: state
+      entity_id: input_boolean.shabbat_mode
+      state: "on"
+    - condition: state
+      entity_id: input_boolean.shabbat_boiler_motzash
+      state: "on"
+  actions:
+    - action: script.turn_on
+      target: { entity_id: script.boiler_timer }
+
+# ======================== יציאה וכניסה ========================
+- id: leave_home
+  alias: "Presence - Everyone Left"
+  description: "כולם יצאו מהבית – מכבה אורות, מזגנים ודוד (לפי ההגדרות)"
+  mode: single
+  triggers:
+    - trigger: numeric_state
+      entity_id: zone.home
+      below: 1
+      for:
+        minutes: "{{ states('input_number.away_delay_minutes') | int(3) }}"
+  conditions:
+    - condition: state
+      entity_id: input_boolean.shabbat_mode
+      state: "off"
+  actions:
+    - action: script.leave_home
+
+- id: arrive_home
+  alias: "Presence - First Arrival"
+  description: "הראשון שמגיע הביתה – אור בכניסה בחושך, מזגן ותריס (לפי ההגדרות)"
+  mode: single
+  triggers:
+    - trigger: numeric_state
+      entity_id: zone.home
+      above: 0
+  conditions:
+    - condition: state
+      entity_id: input_boolean.shabbat_mode
+      state: "off"
+  actions:
+    - action: script.arrive_home
+
+# ======================== לילה טוב / בוקר טוב ========================
+- id: good_night_auto
+  alias: "Routine - Good Night"
+  description: "לילה טוב אוטומטי בשעה שנקבעה"
+  mode: single
+  triggers:
+    - trigger: time
+      at: input_datetime.good_night_time
+  conditions:
+    - condition: state
+      entity_id: input_boolean.good_night_auto
+      state: "on"
+    - condition: state
+      entity_id: input_boolean.shabbat_mode
+      state: "off"
+  actions:
+    - action: script.good_night
+
+- id: good_morning_auto
+  alias: "Routine - Good Morning"
+  description: "בוקר טוב אוטומטי – ימים א'-ה' (ושישי אם סומן)"
+  mode: single
+  triggers:
+    - trigger: time
+      at: input_datetime.good_morning_time
+  conditions:
+    - condition: state
+      entity_id: input_boolean.good_morning_auto
+      state: "on"
+    - condition: state
+      entity_id: input_boolean.shabbat_mode
+      state: "off"
+    - condition: or
+      conditions:
+        - condition: time
+          weekday: [sun, mon, tue, wed, thu]
+        - condition: and
+          conditions:
+            - condition: time
+              weekday: [fri]
+            - condition: state
+              entity_id: input_boolean.good_morning_weekend
+              state: "on"
+  actions:
+    - action: script.good_morning

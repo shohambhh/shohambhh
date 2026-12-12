@@ -1,0 +1,195 @@
+# ============================================================
+#  סקריפטים (סצנות) – ניתנים לעריכה מתוך הממשק: הגדרות > אוטומציות וסצנות > סקריפטים
+#  כל סקריפט בודק את המתגים בלשונית "אוטומציות" בדשבורד ומבצע רק את מה שמסומן.
+# ============================================================
+
+good_night:
+  alias: "לילה טוב"
+  icon: mdi:weather-night
+  mode: single
+  sequence:
+    - if:
+        - condition: state
+          entity_id: input_boolean.good_night_close_shutters
+          state: "on"
+      then:
+        - action: cover.close_cover
+          target: { entity_id: group.all_shutters }
+    - if:
+        - condition: state
+          entity_id: input_boolean.good_night_ac_off
+          state: "on"
+      then:
+        - action: switch.turn_off
+          target: { entity_id: [switch.living_room_ac, switch.kids_room_ac] }
+    - action: light.turn_off
+      target: { entity_id: group.all_lights }
+    - if:
+        - condition: state
+          entity_id: input_boolean.good_night_night_light
+          state: "on"
+      then:
+        - action: light.turn_on
+          target: { entity_id: light.bedroom_night }
+        - delay: { minutes: 15 }
+        - action: light.turn_off
+          target: { entity_id: light.bedroom_night }
+
+good_morning:
+  alias: "בוקר טוב"
+  icon: mdi:weather-sunny
+  mode: single
+  sequence:
+    - if:
+        - condition: state
+          entity_id: input_boolean.good_morning_kitchen_light
+          state: "on"
+      then:
+        - action: light.turn_on
+          target: { entity_id: light.kitchen_main }
+    - if:
+        - condition: state
+          entity_id: input_boolean.good_morning_boiler
+          state: "on"
+      then:
+        - action: script.turn_on
+          target: { entity_id: script.boiler_timer }
+    - if:
+        - condition: state
+          entity_id: input_boolean.good_morning_open_shutters
+          state: "on"
+      then:
+        # פתיחה הדרגתית – קודם הסלון והמטבח, ואחרי 10 דקות חדרי השינה
+        - action: cover.set_cover_position
+          target: { entity_id: [cover.living_room_shutter, cover.kitchen_shutter] }
+          data:
+            position: "{{ states('input_number.good_morning_shutter_position') | int(70) }}"
+        - delay: { minutes: 10 }
+        - action: cover.set_cover_position
+          target: { entity_id: [cover.bedroom_shutter, cover.kids_room_shutter] }
+          data:
+            position: "{{ states('input_number.good_morning_shutter_position') | int(70) }}"
+
+leave_home:
+  alias: "יציאה מהבית"
+  icon: mdi:home-export-outline
+  mode: single
+  sequence:
+    - if:
+        - condition: state
+          entity_id: input_boolean.away_lights_off
+          state: "on"
+      then:
+        - action: light.turn_off
+          target: { entity_id: group.all_lights }
+    - if:
+        - condition: state
+          entity_id: input_boolean.away_ac_off
+          state: "on"
+      then:
+        - action: switch.turn_off
+          target: { entity_id: group.all_ac }
+    - if:
+        - condition: state
+          entity_id: input_boolean.away_boiler_off
+          state: "on"
+      then:
+        - action: switch.turn_off
+          target: { entity_id: switch.boiler }
+    - if:
+        - condition: state
+          entity_id: input_boolean.away_close_shutters
+          state: "on"
+      then:
+        - action: cover.close_cover
+          target: { entity_id: group.all_shutters }
+
+arrive_home:
+  alias: "הגעה הביתה"
+  icon: mdi:home-import-outline
+  mode: single
+  sequence:
+    - if:
+        - condition: state
+          entity_id: sun.sun
+          state: below_horizon
+      then:
+        - if:
+            - condition: state
+              entity_id: input_boolean.arrive_entrance_light
+              state: "on"
+          then:
+            - action: light.turn_on
+              target: { entity_id: light.entrance }
+        - if:
+            - condition: state
+              entity_id: input_boolean.arrive_living_room_light
+              state: "on"
+          then:
+            - action: light.turn_on
+              target: { entity_id: light.living_room_ambient }
+      else:
+        - if:
+            - condition: state
+              entity_id: input_boolean.arrive_open_shutters
+              state: "on"
+          then:
+            - action: cover.open_cover
+              target: { entity_id: cover.living_room_shutter }
+    - if:
+        - condition: state
+          entity_id: input_boolean.arrive_ac_on
+          state: "on"
+      then:
+        - action: switch.turn_on
+          target: { entity_id: switch.living_room_ac }
+
+shabbat_start:
+  alias: "כניסת שבת"
+  icon: mdi:candle
+  mode: single
+  sequence:
+    - action: input_boolean.turn_on
+      target: { entity_id: input_boolean.shabbat_mode }
+    - action: switch.turn_off
+      target: { entity_id: switch.boiler }
+    - if:
+        - condition: state
+          entity_id: input_boolean.shabbat_close_shutters
+          state: "on"
+      then:
+        - action: cover.set_cover_position
+          target: { entity_id: group.all_shutters }
+          data:
+            position: "{{ states('input_number.shabbat_shutter_position') | int(20) }}"
+    - if:
+        - condition: state
+          entity_id: input_boolean.shabbat_lights_on
+          state: "on"
+      then:
+        - action: light.turn_on
+          target: { entity_id: group.shabbat_lights }
+
+shabbat_end:
+  alias: "צאת שבת"
+  icon: mdi:weather-night
+  mode: single
+  sequence:
+    - action: input_boolean.turn_off
+      target: { entity_id: input_boolean.shabbat_mode }
+    - action: switch.turn_off
+      target: { entity_id: switch.plata }
+    - action: light.turn_on
+      target: { entity_id: [light.living_room_main, light.kitchen_main] }
+
+boiler_timer:
+  alias: "דוד – הפעלה לזמן קצוב"
+  icon: mdi:water-boiler
+  mode: restart
+  sequence:
+    - action: switch.turn_on
+      target: { entity_id: switch.boiler }
+    - delay:
+        minutes: "{{ states('input_number.boiler_duration_minutes') | int(40) }}"
+    - action: switch.turn_off
+      target: { entity_id: switch.boiler }

@@ -1,0 +1,147 @@
+# ============================================================
+#  צריכת חשמל וחשבון חשמל צפוי – לפי תעריף חברת החשמל
+#
+#  מקור הנתונים: sensor.meter_power (וואט) ו-sensor.meter_energy (קוט"ש)
+#  כשתחברו את הבקר (Shelly EM / Shelly Pro 3EM / ESPHome+PZEM וכו'),
+#  תנו לחיישנים שלו את שני ה-entity_id האלה ומחקו את הדמו.
+#
+#  תעריף ביתי אחיד (מ-1.7.2026): 63.52 אג' לקוט"ש כולל מע"מ (53.83 לפני מע"מ)
+#  התעריף ניתן לעדכון מהדשבורד (לשונית "אנרגיה") – אין צורך לגעת בקוד.
+# ============================================================
+
+input_number:
+  electricity_rate:
+    name: "תעריף לקוט\"ש (₪, כולל מע\"מ)"
+    icon: mdi:cash
+    min: 0.2
+    max: 2
+    step: 0.0001
+    mode: box
+    unit_of_measurement: "₪/kWh"
+  electricity_fixed_charge:
+    name: "תשלום קבוע לחשבון (₪, כולל מע\"מ)"
+    icon: mdi:cash-lock
+    min: 0
+    max: 200
+    step: 0.01
+    mode: box
+    unit_of_measurement: "₪"
+  electricity_discount:
+    name: "הנחת ספק חשמל (%)"
+    icon: mdi:sale
+    min: 0
+    max: 30
+    step: 0.5
+    mode: box
+    unit_of_measurement: "%"
+  billing_period_days:
+    name: "ימים במחזור חיוב"
+    icon: mdi:calendar-range
+    min: 28
+    max: 62
+    step: 1
+    mode: box
+    unit_of_measurement: "ימים"
+
+utility_meter:
+  energy_today:
+    name: "Energy Today"
+    source: sensor.meter_energy
+    cycle: daily
+  energy_month:
+    name: "Energy Month"
+    source: sensor.meter_energy
+    cycle: monthly
+  # מחזור חיוב דו-חודשי – מתאפס ב-1 לחודש, כל חודשיים (ינו', מרץ, מאי...)
+  # אם תאריך הקריאה שלכם שונה – עדכנו את ה-cron (למשל "0 0 15 */2 *")
+  energy_billing:
+    name: "Energy Billing"
+    source: sensor.meter_energy
+    cron: "0 0 1 */2 *"
+
+template:
+  - sensor:
+      - name: "Home Power"
+        unique_id: home_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        icon: mdi:flash
+        state: "{{ states('sensor.meter_power') | float(0) | round(0) }}"
+
+      - name: "Effective Rate"
+        unique_id: electricity_effective_rate
+        unit_of_measurement: "₪/kWh"
+        icon: mdi:cash
+        state: >
+          {% set rate = states('input_number.electricity_rate') | float(0.6352) %}
+          {% set disc = states('input_number.electricity_discount') | float(0) %}
+          {{ (rate * (1 - disc / 100)) | round(4) }}
+
+      - name: "Cost Per Hour Now"
+        unique_id: electricity_cost_per_hour
+        unit_of_measurement: "₪/h"
+        icon: mdi:cash-clock
+        state: >
+          {{ (states('sensor.home_power') | float(0) / 1000
+              * states('sensor.effective_rate') | float(0)) | round(2) }}
+
+      - name: "Cost Today"
+        unique_id: electricity_cost_today
+        unit_of_measurement: "₪"
+        device_class: monetary
+        icon: mdi:cash
+        state: >
+          {{ (states('sensor.energy_today') | float(0)
+              * states('sensor.effective_rate') | float(0)) | round(2) }}
+
+      - name: "Cost Month"
+        unique_id: electricity_cost_month
+        unit_of_measurement: "₪"
+        device_class: monetary
+        icon: mdi:cash-multiple
+        state: >
+          {{ (states('sensor.energy_month') | float(0)
+              * states('sensor.effective_rate') | float(0)) | round(2) }}
+
+      - name: "Cost Billing So Far"
+        unique_id: electricity_cost_billing_so_far
+        unit_of_measurement: "₪"
+        device_class: monetary
+        icon: mdi:receipt-text
+        state: >
+          {{ (states('sensor.energy_billing') | float(0)
+              * states('sensor.effective_rate') | float(0)
+              + states('input_number.electricity_fixed_charge') | float(0)) | round(2) }}
+
+      - name: "Billing Days Elapsed"
+        unique_id: electricity_billing_days_elapsed
+        unit_of_measurement: "ימים"
+        icon: mdi:calendar-clock
+        state: >
+          {% set lr = state_attr('sensor.energy_billing', 'last_reset') %}
+          {% set start = as_datetime(lr) if lr else none %}
+          {% if start %}
+            {{ ((now() - start).total_seconds() / 86400) | round(1) }}
+          {% else %}
+            {{ now().day }}
+          {% endif %}
+
+      # ---- החשבון הצפוי: קצב הצריכה עד עכשיו × אורך המחזור × תעריף + תשלום קבוע ----
+      - name: "Projected Bill"
+        unique_id: electricity_projected_bill
+        unit_of_measurement: "₪"
+        device_class: monetary
+        icon: mdi:crystal-ball
+        state: >
+          {% set kwh = states('sensor.energy_billing') | float(0) %}
+          {% set elapsed = [states('sensor.billing_days_elapsed') | float(1), 0.5] | max %}
+          {% set period = states('input_number.billing_period_days') | float(60) %}
+          {% set rate = states('sensor.effective_rate') | float(0) %}
+          {% set fixed = states('input_number.electricity_fixed_charge') | float(0) %}
+          {{ (kwh / elapsed * period * rate + fixed) | round(0) }}
+        attributes:
+          projected_kwh: >
+            {% set kwh = states('sensor.energy_billing') | float(0) %}
+            {% set elapsed = [states('sensor.billing_days_elapsed') | float(1), 0.5] | max %}
+            {{ (kwh / elapsed * states('input_number.billing_period_days') | float(60)) | round(0) }}
