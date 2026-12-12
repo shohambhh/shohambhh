@@ -1,0 +1,399 @@
+# ============================================================
+#  📍 כל השמות הזמניים (placeholders) של המכשירים – במקום אחד
+#
+#  המכשירים עוד לא מחוברים, אז כאן יש "מכשירי הדגמה" עם אותם entity_id
+#  שהדשבורד והאוטומציות משתמשים בהם. כשמחברים מכשיר אמיתי:
+#    1. מוחקים מהקובץ הזה את מכשיר ההדגמה שלו
+#    2. נותנים למכשיר האמיתי את אותו entity_id
+#       (הגדרות > ישויות > הישות > ⚙ > מזהה ישות)
+#  ZBMINIR2 מופיע ב-HA כ-switch – הופכים אותו ל-light עם העוזר
+#  "Change device type of a switch" (Switch as X) ונותנים את השם מהטבלה.
+#
+#  | מכשיר                        | entity_id                                   |
+#  |------------------------------|---------------------------------------------|
+#  | תאורה – סלון                 | light.living_room                           |
+#  | תאורה – מטבח                 | light.kitchen                               |
+#  | תאורה – פינת אוכל            | light.dining                                |
+#  | תאורה – פרוזדור              | light.hallway                               |
+#  | תאורה – שירותים              | light.guest_toilet                          |
+#  | תאורה – חדר שינה הורים       | light.parents_bedroom                       |
+#  | תאורה – חדר שינה             | light.bedroom                               |
+#  | תאורה – שירותים ראשי         | light.main_bathroom                         |
+#  | תאורה – שירותים יחידת הורים  | light.parents_bathroom                      |
+#  | תאורה – ממ"ד                 | light.mamad                                 |
+#  | תאורה – גינה                 | light.garden                                |
+#  | תאורה – מרפסת שמש            | light.sun_balcony                           |
+#  | תריס – סלון                  | cover.living_room_shutter                   |
+#  | תריס – חדר הורים             | cover.parents_shutter                       |
+#  | תריס – חדר שינה              | cover.bedroom_shutter                       |
+#  | תריס – מטבח                  | cover.kitchen_shutter                       |
+#  | מזגן מרכזי                   | climate.ac_central                          |
+#  |   טמפ'/לחות (HTS2)           | sensor.living_room_temperature / _humidity |
+#  | יחידת הורים                  | climate.ac_parents                          |
+#  |   טמפ'/לחות (HTS2)           | sensor.parents_room_temperature / _humidity |
+#  | חדר שינה                     | climate.ac_bedroom                          |
+#  |   טמפ'/לחות (HTS2)           | sensor.bedroom_temperature / _humidity  |
+#  | ממ"ד                         | climate.ac_mamad                            |
+#  |   טמפ'/לחות (HTS2)           | sensor.mamad_temperature / _humidity    |
+#  | דוד                          | switch.boiler                               |
+#  | תנור שירותים ראשי            | switch.heater_main_bathroom                 |
+#  | תנור יחידת הורים             | switch.heater_parents_bathroom              |
+#  | מטען טאבלט                   | switch.tablet_charger                       |
+#  | הספק תנור שירותים ראשי        | sensor.heater_main_bathroom_power           |
+#  | סוללת טאבלט (Companion App)   | sensor.tablet_battery_level                 |
+#  | שואב Dreame                   | vacuum.dreame + sensor.dreame_battery_level |
+#  | מד אנרגיה – מתח לכל פאזה      | sensor.grid_voltage_a / _b / _c             |
+#  | מד אנרגיה – זרם לכל פאזה      | sensor.grid_current_a / _b / _c             |
+#  | מד אנרגיה – הספק לכל פאזה     | sensor.grid_power_a / _b / _c               |
+#  | מד אנרגיה – הספק כולל         | sensor.grid_power                           |
+#  | מד אנרגיה – צריכה (kWh)       | sensor.grid_energy_import                   |
+#  | מד אנרגיה – החזרה לרשת (kWh)  | sensor.grid_energy_export                   |
+# ============================================================
+
+input_boolean:
+  demo_light_living_room: { name: "דמו – סלון" }
+  demo_light_kitchen: { name: "דמו – מטבח" }
+  demo_light_dining: { name: "דמו – פינת אוכל" }
+  demo_light_hallway: { name: "דמו – פרוזדור" }
+  demo_light_guest_toilet: { name: "דמו – שירותים" }
+  demo_light_parents_bedroom: { name: "דמו – חדר שינה הורים" }
+  demo_light_bedroom: { name: "דמו – חדר שינה" }
+  demo_light_main_bathroom: { name: "דמו – שירותים ראשי" }
+  demo_light_parents_bathroom: { name: "דמו – שירותים יחידת הורים" }
+  demo_light_mamad: { name: "דמו – ממ\"ד" }
+  demo_light_garden: { name: "דמו – גינה" }
+  demo_light_sun_balcony: { name: "דמו – מרפסת שמש" }
+  demo_ac_central: { name: "דמו – מזגן מרכזי" }
+  demo_ac_parents: { name: "דמו – יחידת הורים" }
+  demo_ac_bedroom: { name: "דמו – חדר שינה" }
+  demo_ac_mamad: { name: "דמו – ממ\"ד" }
+  demo_boiler: { name: "דמו – דוד" }
+  demo_heater_main_bathroom: { name: "דמו – תנור שירותים ראשי" }
+  demo_heater_parents_bathroom: { name: "דמו – תנור יחידת הורים" }
+  demo_tablet_charger: { name: "דמו – מטען טאבלט" }
+
+input_number:
+  demo_shutter_living_room: { name: "דמו – תריס סלון", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
+  demo_shutter_parents: { name: "דמו – תריס חדר הורים", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
+  demo_shutter_bedroom: { name: "דמו – תריס חדר שינה", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
+  demo_shutter_kitchen: { name: "דמו – תריס מטבח", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
+  demo_grid_power: { name: "דמו – הספק בית", min: 0, max: 15000, step: 50, unit_of_measurement: "W" }
+  demo_tablet_battery: { name: "דמו – סוללת טאבלט", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
+
+input_select:
+  demo_vacuum_state:
+    name: "דמו – מצב שואב"
+    options: [docked, cleaning, returning, idle]
+
+# ---------- מזגנים (הדגמה): Broadlink+SmartIR יחליפו את אלה ----------
+climate:
+  - platform: generic_thermostat
+    name: "AC Central"
+    unique_id: demo_ac_central
+    heater: input_boolean.demo_ac_central
+    target_sensor: sensor.living_room_temperature
+    ac_mode: true
+    min_temp: 16
+    max_temp: 30
+    target_temp: 24
+    target_temp_step: 1
+  - platform: generic_thermostat
+    name: "AC Parents"
+    unique_id: demo_ac_parents
+    heater: input_boolean.demo_ac_parents
+    target_sensor: sensor.parents_room_temperature
+    ac_mode: true
+    min_temp: 16
+    max_temp: 30
+    target_temp: 24
+    target_temp_step: 1
+  - platform: generic_thermostat
+    name: "AC Bedroom"
+    unique_id: demo_ac_bedroom
+    heater: input_boolean.demo_ac_bedroom
+    target_sensor: sensor.bedroom_temperature
+    ac_mode: true
+    min_temp: 16
+    max_temp: 30
+    target_temp: 24
+    target_temp_step: 1
+  - platform: generic_thermostat
+    name: "AC Mamad"
+    unique_id: demo_ac_mamad
+    heater: input_boolean.demo_ac_mamad
+    target_sensor: sensor.mamad_temperature
+    ac_mode: true
+    min_temp: 16
+    max_temp: 30
+    target_temp: 24
+    target_temp_step: 1
+
+template:
+  - light:
+      - name: "Living Room"
+        unique_id: demo_light_living_room
+        state: "{{ is_state('input_boolean.demo_light_living_room', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_living_room } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_living_room } }
+      - name: "Kitchen"
+        unique_id: demo_light_kitchen
+        state: "{{ is_state('input_boolean.demo_light_kitchen', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_kitchen } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_kitchen } }
+      - name: "Dining"
+        unique_id: demo_light_dining
+        state: "{{ is_state('input_boolean.demo_light_dining', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_dining } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_dining } }
+      - name: "Hallway"
+        unique_id: demo_light_hallway
+        state: "{{ is_state('input_boolean.demo_light_hallway', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_hallway } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_hallway } }
+      - name: "Guest Toilet"
+        unique_id: demo_light_guest_toilet
+        state: "{{ is_state('input_boolean.demo_light_guest_toilet', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_guest_toilet } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_guest_toilet } }
+      - name: "Parents Bedroom"
+        unique_id: demo_light_parents_bedroom
+        state: "{{ is_state('input_boolean.demo_light_parents_bedroom', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_parents_bedroom } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_parents_bedroom } }
+      - name: "Bedroom"
+        unique_id: demo_light_bedroom
+        state: "{{ is_state('input_boolean.demo_light_bedroom', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_bedroom } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_bedroom } }
+      - name: "Main Bathroom"
+        unique_id: demo_light_main_bathroom
+        state: "{{ is_state('input_boolean.demo_light_main_bathroom', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_main_bathroom } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_main_bathroom } }
+      - name: "Parents Bathroom"
+        unique_id: demo_light_parents_bathroom
+        state: "{{ is_state('input_boolean.demo_light_parents_bathroom', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_parents_bathroom } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_parents_bathroom } }
+      - name: "Mamad"
+        unique_id: demo_light_mamad
+        state: "{{ is_state('input_boolean.demo_light_mamad', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_mamad } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_mamad } }
+      - name: "Garden"
+        unique_id: demo_light_garden
+        state: "{{ is_state('input_boolean.demo_light_garden', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_garden } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_garden } }
+      - name: "Sun Balcony"
+        unique_id: demo_light_sun_balcony
+        state: "{{ is_state('input_boolean.demo_light_sun_balcony', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_sun_balcony } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_sun_balcony } }
+  - switch:
+      - name: "Boiler"
+        unique_id: demo_switch_boiler
+        state: "{{ is_state('input_boolean.demo_boiler', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_boiler } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_boiler } }
+      - name: "Heater Main Bathroom"
+        unique_id: demo_switch_heater_main_bathroom
+        state: "{{ is_state('input_boolean.demo_heater_main_bathroom', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_heater_main_bathroom } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_heater_main_bathroom } }
+      - name: "Heater Parents Bathroom"
+        unique_id: demo_switch_heater_parents_bathroom
+        state: "{{ is_state('input_boolean.demo_heater_parents_bathroom', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_heater_parents_bathroom } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_heater_parents_bathroom } }
+      - name: "Tablet Charger"
+        unique_id: demo_switch_tablet_charger
+        state: "{{ is_state('input_boolean.demo_tablet_charger', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_tablet_charger } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_tablet_charger } }
+  - cover:
+      - name: "Living Room Shutter"
+        unique_id: demo_cover_living_room
+        device_class: shutter
+        position: "{{ states('input_number.demo_shutter_living_room') | int(0) }}"
+        open_cover:  { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_living_room }, data: { value: 100 } }
+        close_cover: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_living_room }, data: { value: 0 } }
+        stop_cover: []
+        set_cover_position: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_living_room }, data: { value: "{{ position }}" } }
+      - name: "Parents Shutter"
+        unique_id: demo_cover_parents
+        device_class: shutter
+        position: "{{ states('input_number.demo_shutter_parents') | int(0) }}"
+        open_cover:  { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_parents }, data: { value: 100 } }
+        close_cover: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_parents }, data: { value: 0 } }
+        stop_cover: []
+        set_cover_position: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_parents }, data: { value: "{{ position }}" } }
+      - name: "Bedroom Shutter"
+        unique_id: demo_cover_bedroom
+        device_class: shutter
+        position: "{{ states('input_number.demo_shutter_bedroom') | int(0) }}"
+        open_cover:  { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_bedroom }, data: { value: 100 } }
+        close_cover: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_bedroom }, data: { value: 0 } }
+        stop_cover: []
+        set_cover_position: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_bedroom }, data: { value: "{{ position }}" } }
+      - name: "Kitchen Shutter"
+        unique_id: demo_cover_kitchen
+        device_class: shutter
+        position: "{{ states('input_number.demo_shutter_kitchen') | int(0) }}"
+        open_cover:  { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_kitchen }, data: { value: 100 } }
+        close_cover: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_kitchen }, data: { value: 0 } }
+        stop_cover: []
+        set_cover_position: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_kitchen }, data: { value: "{{ position }}" } }
+  - vacuum:
+      - name: "Dreame"
+        unique_id: demo_vacuum_dreame
+        state: "{{ states('input_select.demo_vacuum_state') }}"
+        attributes:
+          demo: "true"
+        start:          { action: input_select.select_option, target: { entity_id: input_select.demo_vacuum_state }, data: { option: cleaning } }
+        stop:           { action: input_select.select_option, target: { entity_id: input_select.demo_vacuum_state }, data: { option: idle } }
+        pause:          { action: input_select.select_option, target: { entity_id: input_select.demo_vacuum_state }, data: { option: idle } }
+        return_to_base: { action: input_select.select_option, target: { entity_id: input_select.demo_vacuum_state }, data: { option: docked } }
+  - sensor:
+      - name: "Living Room Temperature"
+        unique_id: demo_living_room_temperature
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state_class: measurement
+        state: "24.6"
+      - name: "Living Room Humidity"
+        unique_id: demo_living_room_humidity
+        device_class: humidity
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "52"
+      - name: "Parents Room Temperature"
+        unique_id: demo_parents_room_temperature
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state_class: measurement
+        state: "23.1"
+      - name: "Parents Room Humidity"
+        unique_id: demo_parents_room_humidity
+        device_class: humidity
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "48"
+      - name: "Bedroom Temperature"
+        unique_id: demo_bedroom_temperature
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state_class: measurement
+        state: "22.4"
+      - name: "Bedroom Humidity"
+        unique_id: demo_bedroom_humidity
+        device_class: humidity
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "50"
+      - name: "Mamad Temperature"
+        unique_id: demo_mamad_temperature
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state_class: measurement
+        state: "25.3"
+      - name: "Mamad Humidity"
+        unique_id: demo_mamad_humidity
+        device_class: humidity
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "57"
+      - name: "Heater Main Bathroom Power"
+        unique_id: demo_heater_main_bathroom_power
+        device_class: power
+        unit_of_measurement: "W"
+        state_class: measurement
+        state: "{{ 1980 if is_state('switch.heater_main_bathroom', 'on') else 0 }}"
+      - name: "Tablet Battery Level"
+        unique_id: demo_tablet_battery_level
+        device_class: battery
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "{{ states('input_number.demo_tablet_battery') | int(0) }}"
+      - name: "Dreame Battery Level"
+        unique_id: demo_dreame_battery_level
+        device_class: battery
+        unit_of_measurement: "%"
+        state: "86"
+      # ---- מד אנרגיה תלת-פאזי (EARU) – הדגמה ----
+      - name: "Grid Voltage A"
+        unique_id: demo_grid_voltage_a
+        device_class: voltage
+        unit_of_measurement: "V"
+        state_class: measurement
+        state: "{{ (229.6 + 1.5 * sin(now().minute / 9.5)) | round(1) }}"
+      - name: "Grid Power A"
+        unique_id: demo_grid_power_a
+        device_class: power
+        unit_of_measurement: "W"
+        state_class: measurement
+        state: "{{ (states('input_number.demo_grid_power') | float(0) * 0.46) | round(0) }}"
+      - name: "Grid Current A"
+        unique_id: demo_grid_current_a
+        device_class: current
+        unit_of_measurement: "A"
+        state_class: measurement
+        state: "{{ (states('sensor.grid_power_a') | float(0) / [states('sensor.grid_voltage_a') | float(230), 1] | max) | round(2) }}"
+      - name: "Grid Voltage B"
+        unique_id: demo_grid_voltage_b
+        device_class: voltage
+        unit_of_measurement: "V"
+        state_class: measurement
+        state: "{{ (231.2 + 1.5 * sin(now().minute / 9.5)) | round(1) }}"
+      - name: "Grid Power B"
+        unique_id: demo_grid_power_b
+        device_class: power
+        unit_of_measurement: "W"
+        state_class: measurement
+        state: "{{ (states('input_number.demo_grid_power') | float(0) * 0.31) | round(0) }}"
+      - name: "Grid Current B"
+        unique_id: demo_grid_current_b
+        device_class: current
+        unit_of_measurement: "A"
+        state_class: measurement
+        state: "{{ (states('sensor.grid_power_b') | float(0) / [states('sensor.grid_voltage_b') | float(230), 1] | max) | round(2) }}"
+      - name: "Grid Voltage C"
+        unique_id: demo_grid_voltage_c
+        device_class: voltage
+        unit_of_measurement: "V"
+        state_class: measurement
+        state: "{{ (228.4 + 1.5 * sin(now().minute / 9.5)) | round(1) }}"
+      - name: "Grid Power C"
+        unique_id: demo_grid_power_c
+        device_class: power
+        unit_of_measurement: "W"
+        state_class: measurement
+        state: "{{ (states('input_number.demo_grid_power') | float(0) * 0.23) | round(0) }}"
+      - name: "Grid Current C"
+        unique_id: demo_grid_current_c
+        device_class: current
+        unit_of_measurement: "A"
+        state_class: measurement
+        state: "{{ (states('sensor.grid_power_c') | float(0) / [states('sensor.grid_voltage_c') | float(230), 1] | max) | round(2) }}"
+      - name: "Grid Power"
+        unique_id: demo_grid_power
+        device_class: power
+        unit_of_measurement: "W"
+        state_class: measurement
+        state: "{{ states('input_number.demo_grid_power') | float(0) | round(0) }}"
+      - name: "Grid Energy Export"
+        unique_id: demo_grid_energy_export
+        device_class: energy
+        unit_of_measurement: "kWh"
+        state_class: total_increasing
+        state: "0"
+
+# צריכה מצטברת (kWh) מתוך ההספק המדומה – כמו שהמד האמיתי ידווח
+sensor:
+  - platform: integration
+    name: "Grid Energy Import"
+    unique_id: demo_grid_energy_import
+    source: sensor.grid_power
+    unit_prefix: k
+    round: 3
+    method: left

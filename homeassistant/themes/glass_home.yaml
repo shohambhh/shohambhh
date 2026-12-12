@@ -1,0 +1,122 @@
+# ============================================================
+#  ערכת נושא "Glass Home" – זכוכית חלבית, נקייה, עם נגיעות חמות
+#  טשטוש הזכוכית (blur) דורש card-mod (HACS). בלעדיו הכרטיסים
+#  פשוט שקופים-למחצה – עדיין נראה טוב.
+#  הפעלה: פרופיל משתמש > ערכת נושא > Glass Home
+# ============================================================
+Glass Home:
+  primary-font-family: "Heebo, Rubik, Assistant, 'Segoe UI', system-ui, sans-serif"
+  ha-card-border-radius: "24px"
+  ha-card-border-width: "1px"
+  ha-tile-icon-border-radius: "50%"
+  ha-badge-border-radius: "18px"
+
+  # --- זכוכית: טשטוש הרקע מאחורי כל כרטיס (card-mod) ---
+  card-mod-theme: Glass Home
+  card-mod-card: |
+    ha-card {
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      transition: box-shadow .3s ease, transform .3s ease;
+    }
+  card-mod-badge: |
+    .badge {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+  modes:
+    light:
+      primary-color: "#E0784A"
+      accent-color: "#F2A65A"
+      lovelace-background: >-
+        radial-gradient(1100px 700px at 85% -10%, rgba(255, 196, 160, 0.75), transparent 60%),
+        radial-gradient(900px 700px at -10% 110%, rgba(186, 214, 245, 0.85), transparent 60%),
+        radial-gradient(700px 500px at 40% 60%, rgba(255, 234, 200, 0.6), transparent 70%),
+        linear-gradient(160deg, #F7F3EE, #EEF1F6) fixed
+      primary-background-color: "#F5F2EE"
+      secondary-background-color: "rgba(255, 255, 255, 0.55)"
+      card-background-color: "rgba(255, 255, 255, 0.52)"
+      ha-card-background: "rgba(255, 255, 255, 0.52)"
+      ha-card-border-color: "rgba(255, 255, 255, 0.75)"
+      ha-card-box-shadow: "0 8px 32px rgba(60, 50, 40, 0.08)"
+      badge-background-color: "rgba(255, 255, 255, 0.55)"
+      ha-badge-border-color: "rgba(255, 255, 255, 0.8)"
+
+      primary-text-color: "#2B2622"
+      secondary-text-color: "#6F665E"
+      disabled-text-color: "#B3AAA1"
+      divider-color: "rgba(60, 50, 40, 0.08)"
+
+      app-header-background-color: "rgba(247, 243, 238, 0.6)"
+      app-header-text-color: "#2B2622"
+      sidebar-background-color: "#F5F2EE"
+      sidebar-selected-icon-color: "#E0784A"
+      sidebar-selected-text-color: "#E0784A"
+
+      state-icon-color: "#8C8178"
+      state-active-color: "#F2A65A"
+      state-light-on-color: "#F6B44B"
+      state-switch-on-color: "#E0784A"
+      state-cover-open-color: "#E0784A"
+      state-climate-cool-color: "#4FA3C7"
+      state-climate-heat-color: "#E0603C"
+      state-input_boolean-on-color: "#E0784A"
+      state-vacuum-cleaning-color: "#6BAF7B"
+
+      switch-checked-color: "#E0784A"
+      switch-checked-button-color: "#E0784A"
+      switch-checked-track-color: "#F3C3A8"
+      slider-color: "#E0784A"
+
+      success-color: "#5FA373"
+      warning-color: "#E8A33C"
+      error-color: "#D9543A"
+      info-color: "#5B8DB8"
+
+    dark:
+      primary-color: "#F08E5E"
+      accent-color: "#F5B56E"
+      lovelace-background: >-
+        radial-gradient(1100px 700px at 85% -10%, rgba(240, 142, 94, 0.28), transparent 60%),
+        radial-gradient(900px 700px at -10% 110%, rgba(70, 110, 170, 0.35), transparent 60%),
+        linear-gradient(160deg, #15161B, #1C1F27) fixed
+      primary-background-color: "#16171C"
+      secondary-background-color: "rgba(255, 255, 255, 0.06)"
+      card-background-color: "rgba(255, 255, 255, 0.07)"
+      ha-card-background: "rgba(255, 255, 255, 0.07)"
+      ha-card-border-color: "rgba(255, 255, 255, 0.12)"
+      ha-card-box-shadow: "0 8px 32px rgba(0, 0, 0, 0.35)"
+      badge-background-color: "rgba(255, 255, 255, 0.08)"
+      ha-badge-border-color: "rgba(255, 255, 255, 0.12)"
+
+      primary-text-color: "#F3EEE9"
+      secondary-text-color: "#B0A79F"
+      disabled-text-color: "#6B645E"
+      divider-color: "rgba(255, 255, 255, 0.08)"
+
+      app-header-background-color: "rgba(22, 23, 28, 0.6)"
+      app-header-text-color: "#F3EEE9"
+      sidebar-background-color: "#16171C"
+      sidebar-selected-icon-color: "#F08E5E"
+      sidebar-selected-text-color: "#F08E5E"
+
+      state-icon-color: "#A39A92"
+      state-active-color: "#F5B56E"
+      state-light-on-color: "#F7BE5A"
+      state-switch-on-color: "#F08E5E"
+      state-cover-open-color: "#F08E5E"
+      state-climate-cool-color: "#66B8DA"
+      state-climate-heat-color: "#F07650"
+      state-input_boolean-on-color: "#F08E5E"
+      state-vacuum-cleaning-color: "#7CC08C"
+
+      switch-checked-color: "#F08E5E"
+      switch-checked-button-color: "#F08E5E"
+      switch-checked-track-color: "#7A4A33"
+      slider-color: "#F08E5E"
+
+      success-color: "#74B887"
+      warning-color: "#F0B24E"
+      error-color: "#EE6A4E"
+      info-color: "#6FA0CC"

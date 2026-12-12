@@ -1,27 +1,36 @@
 # ============================================================
-#  configuration.yaml – דשבורד "הבית החם"
-#  הוסיפו את החלקים האלה לקובץ configuration.yaml הקיים שלכם
+#  configuration.yaml – הבית החכם של שוהם
+#  אין כאן כתובות IP וסיסמאות. סודות (אם יהיו) נכנסים ל-secrets.yaml
+#  שלא עולה ל-git.
 # ============================================================
 
 default_config:
 
 homeassistant:
-  # כל קבצי ה-YAML בתיקיית packages נטענים אוטומטית
+  # כל נושא בקובץ משלו בתיקיית packages
   packages: !include_dir_named packages
 
+# ---------- אבטחה: חסימת IP אחרי ניסיונות התחברות כושלים ----------
+http:
+  ip_ban_enabled: true
+  login_attempts_threshold: 5
+
 frontend:
-  # ערכות נושא – "בית חם" (Warm Home)
   themes: !include_dir_merge_named themes
+  # תוספים מ-HACS שחייבים להיטען בכל דף (גם בדשבורד במצב YAML)
+  extra_module_url:
+    - /hacsfiles/lovelace-card-mod/card-mod.js   # זכוכית + אנימציות
+    - /hacsfiles/kiosk-mode/kiosk-mode.js        # מסך מלא בטאבלט
 
 lovelace:
   dashboards:
     dashboard-home:
       mode: yaml
-      filename: dashboards/warm_home.yaml
+      filename: dashboards/home.yaml
       title: הבית
       icon: mdi:home-heart
       show_in_sidebar: true
 
-# אוטומציות וסקריפטים – נשמרים בקבצים שניתנים לעריכה מתוך הממשק
+# אוטומציות וסקריפטים שתיצרו מהממשק (הקבועים נמצאים ב-packages)
 automation: !include automations.yaml
 script: !include scripts.yaml

@@ -1,0 +1,101 @@
+# ============================================================
+#  דוד (Manhot – Tuya Local) ותנורי חימום (Shelly 1PM Gen4)
+#  🔒 בטיחות: לכל מכשיר חימום יש כיבוי אוטומטי, גם אם הופעל ידנית.
+# ============================================================
+
+input_boolean:
+  boiler_slot1_enabled: { name: "דוד – תזמון 1",  icon: mdi:calendar-clock }
+  boiler_slot2_enabled: { name: "דוד – תזמון 2",  icon: mdi:calendar-clock }
+
+input_number:
+  boiler_duration_minutes:
+    name: "משך הפעלת דוד"
+    icon: mdi:timer-outline
+    min: 10
+    max: 120
+    step: 5
+    unit_of_measurement: "דק'"
+  boiler_max_minutes:
+    name: "כיבוי בטיחות לדוד אחרי"
+    icon: mdi:shield-check
+    min: 30
+    max: 180
+    step: 10
+    unit_of_measurement: "דק'"
+  heater_auto_off_minutes:
+    name: "כיבוי אוטומטי לתנור אחרי"
+    icon: mdi:timer-off-outline
+    min: 5
+    max: 120
+    step: 5
+    unit_of_measurement: "דק'"
+
+input_datetime:
+  boiler_slot1_time: { name: "שעת תזמון 1", has_date: false, has_time: true }
+  boiler_slot2_time: { name: "שעת תזמון 2", has_date: false, has_time: true }
+
+script:
+  boiler_timer:
+    alias: "דוד לזמן קצוב"
+    icon: mdi:water-boiler
+    mode: restart
+    sequence:
+      - action: switch.turn_on
+        target: { entity_id: switch.boiler }
+      - delay: { minutes: "{{ states('input_number.boiler_duration_minutes') | int(40) }}" }
+      - action: switch.turn_off
+        target: { entity_id: switch.boiler }
+
+automation:
+  - id: boiler_schedule
+    alias: "Boiler - Schedule"
+    description: "הדלקת דוד לפי שני תזמונים יומיים (לא בשבת)"
+    mode: single
+    triggers:
+      - trigger: time
+        at: input_datetime.boiler_slot1_time
+        id: boiler_slot1_enabled
+      - trigger: time
+        at: input_datetime.boiler_slot2_time
+        id: boiler_slot2_enabled
+    conditions:
+      - condition: template
+        value_template: "{{ is_state('input_boolean.' ~ trigger.id, 'on') }}"
+      - condition: state
+        entity_id: input_boolean.shabbat_mode
+        state: "off"
+    actions:
+      - action: script.turn_on
+        target: { entity_id: script.boiler_timer }
+
+  - id: boiler_safety_off
+    alias: "Boiler - Safety Off"
+    description: "🔒 מכבה את הדוד אם הוא דולק יותר מהזמן המקסימלי"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: switch.boiler
+        to: "on"
+        for: { minutes: "{{ states('input_number.boiler_max_minutes') | int(120) }}" }
+    actions:
+      - action: switch.turn_off
+        target: { entity_id: switch.boiler }
+      - action: script.notify_phones
+        data:
+          title: "🔥 הדוד כובה אוטומטית"
+          message: "הדוד היה דלוק יותר מ-{{ states('input_number.boiler_max_minutes') | int }} דקות."
+
+  - id: heater_auto_off
+    alias: "Heaters - Auto Off"
+    description: "🔒 כיבוי אוטומטי לתנורי חימום אחרי הזמן שנקבע"
+    mode: parallel
+    triggers:
+      - trigger: state
+        entity_id:
+          - switch.heater_main_bathroom
+          - switch.heater_parents_bathroom
+        to: "on"
+        for: { minutes: "{{ states('input_number.heater_auto_off_minutes') | int(30) }}" }
+    actions:
+      - action: switch.turn_off
+        target: { entity_id: "{{ trigger.entity_id }}" }

@@ -1,0 +1,1212 @@
+# ============================================================
+#  דשבורד "הבית" – סגנון זכוכית, עם אנימציות חיות (card-mod)
+#  לשוניות: בית | חדרים | חשמל | שבת | אוטומציות | טאבלט
+#  טאבלט קיר: לפתוח את  /dashboard-home/tablet?kiosk  (מסך מלא)
+# ============================================================
+title: הבית
+
+# ---------- אנימציות (נטענות ע"י card-mod; בלעדיו פשוט לא מוצגות) ----------
+x-animations:
+  light: &anim_light
+    style: |
+      ha-tile-icon { transition: filter .5s ease; }
+      {% if is_state(config.entity, 'on') %}
+      ha-tile-icon { animation: glow 3s ease-in-out infinite; }
+      ha-card { box-shadow: 0 0 0 1px rgba(246,180,75,.45), 0 10px 32px rgba(246,180,75,.28) !important; }
+      {% endif %}
+      @keyframes glow {
+        0%, 100% { filter: drop-shadow(0 0 3px rgba(246,180,75,.45)); }
+        50%      { filter: drop-shadow(0 0 16px rgba(246,180,75,1)); }
+      }
+  cover: &anim_cover
+    style: |
+      ha-card {
+        position: relative;
+        --closed: {{ 100 - (state_attr(config.entity, 'current_position') | int(0)) }};
+      }
+      ha-card::after {
+        content: ''; position: absolute; top: 12px; inset-inline-end: 16px;
+        width: 42px; height: 46px; border-radius: 10px; pointer-events: none;
+        background:
+          radial-gradient(circle at 72% 28%, #FFE29A 0 5px, rgba(255,226,154,.35) 6px 9px, transparent 10px),
+          linear-gradient(180deg, #9FCBFF 0%, #DCEEFF 100%);
+        box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 3px 10px rgba(40,60,90,.15);
+      }
+      ha-card::before {
+        content: ''; position: absolute; z-index: 1; top: 12px; inset-inline-end: 16px;
+        width: 42px; height: calc(46px * var(--closed) / 100);
+        border-radius: 10px 10px 3px 3px; pointer-events: none;
+        background: repeating-linear-gradient(180deg, #F4EFE8 0 4px, #CFC4B5 4px 5px);
+        box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 2px 0 rgba(0,0,0,.06);
+        transition: height 1.8s cubic-bezier(.45, 0, .2, 1);
+      }
+      {% if is_state(config.entity, 'opening') or is_state(config.entity, 'closing') %}
+      ha-tile-icon { animation: move 1s ease-in-out infinite; }
+      {% endif %}
+      @keyframes move { 0%, 100% { transform: translateY(0); } 50% { transform: translateY({{ '-4px' if is_state(config.entity, 'opening') else '4px' }}); } }
+  climate: &anim_climate
+    style: |
+      {% if not is_state(config.entity, 'off') %}
+      ha-tile-icon { animation: spin 2.4s linear infinite; }
+      ha-card { box-shadow: 0 0 0 1px rgba(79,163,199,.35), 0 10px 32px rgba(79,163,199,.22) !important; }
+      {% endif %}
+      @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+  heat: &anim_heat
+    style: |
+      {% if is_state(config.entity, 'on') %}
+      ha-tile-icon { animation: heat 1.6s ease-in-out infinite; }
+      ha-card { box-shadow: 0 0 0 1px rgba(224,96,60,.4), 0 10px 32px rgba(224,96,60,.25) !important; }
+      {% endif %}
+      @keyframes heat {
+        0%, 100% { transform: scale(1);    filter: drop-shadow(0 0 2px rgba(224,96,60,.4)); }
+        50%      { transform: scale(1.1);  filter: drop-shadow(0 0 14px rgba(224,96,60,.95)); }
+      }
+  vacuum: &anim_vacuum
+    style: |
+      {% if is_state(config.entity, 'cleaning') or is_state(config.entity, 'returning') %}
+      ha-tile-icon { animation: roam 3.2s ease-in-out infinite; }
+      {% endif %}
+      @keyframes roam {
+        0%, 100% { transform: translateX(0) rotate(0); }
+        25%      { transform: translateX(7px) rotate(14deg); }
+        75%      { transform: translateX(-7px) rotate(-14deg); }
+      }
+  alert: &anim_alert
+    style: |
+      {% if is_state(config.entity, 'on') %}
+      ha-card { animation: alarm 1.4s ease-in-out infinite; }
+      {% endif %}
+      @keyframes alarm {
+        0%, 100% { box-shadow: 0 0 0 1px rgba(217,84,58,.5), 0 0 0 0 rgba(217,84,58,.5); }
+        50%      { box-shadow: 0 0 0 1px rgba(217,84,58,.8), 0 0 0 10px rgba(217,84,58,0); }
+      }
+
+views:
+  - title: בית
+    path: home
+    icon: mdi:home-heart
+    type: sections
+    max_columns: 4
+    dense_section_placement: true
+    badges:
+      - { type: entity, entity: input_boolean.shabbat_mode, name: מצב שבת, show_name: true, tap_action: { action: toggle } }
+      - { type: entity, entity: zone.home, name: בבית, show_name: true }
+      - { type: entity, entity: sensor.living_room_temperature, name: סלון, show_name: true }
+      - { type: entity, entity: sensor.grid_power, name: צריכה, show_name: true }
+      - { type: entity, entity: sensor.bill_month_so_far, name: חשבון החודש, show_name: true }
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: היום
+            icon: mdi:calendar-heart
+          - type: markdown
+            text_only: true
+            content: >
+              <center>
+              <h1>{{ now().strftime('%H:%M') }}</h1>
+              <h3>{{ states('sensor.gregorian_date_he') }}</h3>
+              <h3>{{ states('sensor.hebrew_date') }}</h3>
+              {% if has_value('sensor.jewish_holiday') and states('sensor.jewish_holiday') != '' %}🕎 {{ states('sensor.jewish_holiday') }} · {% endif %}📖 פרשת {{ states('sensor.torah_portion') }}
+              </center>
+          - type: tile
+            entity: sensor.candle_lighting
+            name: הדלקת נרות
+            icon: mdi:candle
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.havdalah
+            name: הבדלה
+            icon: mdi:glass-wine
+            grid_options: { columns: 6 }
+      - type: grid
+        cards:
+          - type: heading
+            heading: מזג אוויר
+            icon: mdi:weather-partly-cloudy
+          - type: weather-forecast
+            entity: weather.forecast_home
+            name: הבית
+            show_current: true
+            show_forecast: true
+            forecast_type: daily
+      - type: grid
+        cards:
+          - type: heading
+            heading: יומן משפחתי
+            icon: mdi:calendar-account
+          - type: calendar
+            initial_view: listWeek
+            entities:
+              - calendar.family
+      - type: grid
+        cards:
+          - type: heading
+            heading: שליטה מהירה
+            icon: mdi:gesture-tap-button
+          - type: tile
+            entity: group.all_lights
+            name: כל האורות
+            icon: mdi:lightbulb-group
+            tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+            card_mod: *anim_light
+          - type: tile
+            entity: group.all_shutters
+            name: כל התריסים
+            icon: mdi:window-shutter-settings
+            features_position: bottom
+            features:
+              - type: cover-open-close
+            grid_options: { columns: 12 }
+          - type: button
+            name: בוקר טוב
+            icon: mdi:weather-sunny
+            tap_action: { action: perform-action, perform_action: script.good_morning }
+            grid_options: { columns: 3, rows: 2 }
+          - type: button
+            name: לילה טוב
+            icon: mdi:weather-night
+            tap_action: { action: perform-action, perform_action: script.good_night }
+            grid_options: { columns: 3, rows: 2 }
+          - type: button
+            name: יוצאים
+            icon: mdi:home-export-outline
+            tap_action: { action: perform-action, perform_action: script.leave_home }
+            grid_options: { columns: 3, rows: 2 }
+          - type: button
+            name: הגענו
+            icon: mdi:home-import-outline
+            tap_action: { action: perform-action, perform_action: script.arrive_home }
+            grid_options: { columns: 3, rows: 2 }
+      - type: grid
+        cards:
+          - type: heading
+            heading: חשמל
+            icon: mdi:lightning-bolt
+          - type: conditional
+            conditions:
+              - condition: or
+                conditions:
+                  - { condition: state, entity: binary_sensor.grid_voltage_high, state: "on" }
+                  - { condition: state, entity: binary_sensor.grid_voltage_low, state: "on" }
+                  - { condition: state, entity: binary_sensor.grid_phase_loss, state: "on" }
+                  - { condition: state, entity: binary_sensor.grid_phase_imbalance, state: "on" }
+            card:
+              type: markdown
+              text_only: true
+              content: >
+                <ha-alert alert-type="error" title="בעיה בחשמל">
+                {% if is_state('binary_sensor.grid_phase_loss','on') %}נפילת פאזה. {% endif %}
+                {% if is_state('binary_sensor.grid_voltage_high','on') %}מתח גבוה. {% endif %}
+                {% if is_state('binary_sensor.grid_voltage_low','on') %}מתח נמוך. {% endif %}
+                {% if is_state('binary_sensor.grid_phase_imbalance','on') %}חוסר איזון בין פאזות. {% endif %}
+                </ha-alert>
+          - type: gauge
+            entity: sensor.grid_power
+            name: הספק כעת
+            unit: W
+            min: 0
+            max: 12000
+            needle: true
+            segments:
+              - { from: 0,    color: "#6FB383" }
+              - { from: 4000, color: "#F2A65A" }
+              - { from: 7500, color: "#E0784A" }
+              - { from: 9500, color: "#D9543A" }
+          - type: tile
+            entity: sensor.cost_today
+            name: עלות היום
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.bill_month_so_far
+            name: חשבון החודש עד כה
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.bill_month_projected
+            name: צפי לסוף החודש
+            icon: mdi:crystal-ball
+            grid_options: { columns: 12 }
+      - type: grid
+        cards:
+          - type: heading
+            heading: דוד ותנורים
+            icon: mdi:water-boiler
+          - type: tile
+            entity: switch.boiler
+            name: דוד
+            icon: mdi:water-boiler
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_heat
+          - type: tile
+            entity: script.boiler_timer
+            name: דוד לזמן קצוב
+            icon: mdi:timer-play-outline
+            tap_action: { action: perform-action, perform_action: script.turn_on, target: { entity_id: script.boiler_timer } }
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: switch.heater_main_bathroom
+            name: תנור שירותים
+            icon: mdi:radiator
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_heat
+          - type: tile
+            entity: switch.heater_parents_bathroom
+            name: תנור יחידת הורים
+            icon: mdi:radiator
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_heat
+  - title: חדרים
+    path: rooms
+    icon: mdi:floor-plan
+    type: sections
+    max_columns: 4
+    dense_section_placement: true
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: סלון ופינת אוכל
+            icon: mdi:sofa
+            badges:
+              - type: entity
+                entity: sensor.living_room_temperature
+                show_state: true
+              - type: entity
+                entity: sensor.living_room_humidity
+                show_state: true
+          - type: tile
+            entity: light.living_room
+            name: סלון
+            icon: mdi:ceiling-light
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.dining
+            name: פינת אוכל
+            icon: mdi:chandelier
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: climate.ac_central
+            name: מזגן מרכזי
+            icon: mdi:fan
+            state_content: [state, current_temperature]
+            features_position: bottom
+            features:
+              - type: climate-hvac-modes
+                hvac_modes: ["off", cool, heat, fan_only, dry]
+              - type: target-temperature
+            grid_options: { columns: 12 }
+            card_mod: *anim_climate
+          - type: tile
+            entity: cover.living_room_shutter
+            name: תריס סלון
+            features_position: bottom
+            features:
+              - type: cover-open-close
+              - type: cover-position
+            grid_options: { columns: 12 }
+            card_mod: *anim_cover
+      - type: grid
+        cards:
+          - type: heading
+            heading: מטבח
+            icon: mdi:silverware-fork-knife
+          - type: tile
+            entity: light.kitchen
+            name: מטבח
+            icon: mdi:ceiling-light
+            tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+            card_mod: *anim_light
+          - type: tile
+            entity: cover.kitchen_shutter
+            name: תריס מטבח
+            features_position: bottom
+            features:
+              - type: cover-open-close
+              - type: cover-position
+            grid_options: { columns: 12 }
+            card_mod: *anim_cover
+      - type: grid
+        cards:
+          - type: heading
+            heading: יחידת הורים
+            icon: mdi:bed-king
+            badges:
+              - type: entity
+                entity: sensor.parents_room_temperature
+                show_state: true
+              - type: entity
+                entity: sensor.parents_room_humidity
+                show_state: true
+          - type: tile
+            entity: light.parents_bedroom
+            name: חדר שינה הורים
+            icon: mdi:ceiling-light
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.parents_bathroom
+            name: שירותים הורים
+            icon: mdi:shower
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: climate.ac_parents
+            name: מזגן יחידת הורים
+            icon: mdi:fan
+            state_content: [state, current_temperature]
+            features_position: bottom
+            features:
+              - type: climate-hvac-modes
+                hvac_modes: ["off", cool, heat, fan_only, dry]
+              - type: target-temperature
+            grid_options: { columns: 12 }
+            card_mod: *anim_climate
+          - type: tile
+            entity: cover.parents_shutter
+            name: תריס חדר הורים
+            features_position: bottom
+            features:
+              - type: cover-open-close
+              - type: cover-position
+            grid_options: { columns: 12 }
+            card_mod: *anim_cover
+          - type: tile
+            entity: switch.heater_parents_bathroom
+            name: תנור חימום
+            icon: mdi:radiator
+            tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+            card_mod: *anim_heat
+      - type: grid
+        cards:
+          - type: heading
+            heading: חדר שינה
+            icon: mdi:bed
+            badges:
+              - type: entity
+                entity: sensor.bedroom_temperature
+                show_state: true
+              - type: entity
+                entity: sensor.bedroom_humidity
+                show_state: true
+          - type: tile
+            entity: light.bedroom
+            name: חדר שינה
+            icon: mdi:ceiling-light
+            tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+            card_mod: *anim_light
+          - type: tile
+            entity: climate.ac_bedroom
+            name: מזגן חדר שינה
+            icon: mdi:fan
+            state_content: [state, current_temperature]
+            features_position: bottom
+            features:
+              - type: climate-hvac-modes
+                hvac_modes: ["off", cool, heat, fan_only, dry]
+              - type: target-temperature
+            grid_options: { columns: 12 }
+            card_mod: *anim_climate
+          - type: tile
+            entity: cover.bedroom_shutter
+            name: תריס חדר שינה
+            features_position: bottom
+            features:
+              - type: cover-open-close
+              - type: cover-position
+            grid_options: { columns: 12 }
+            card_mod: *anim_cover
+      - type: grid
+        cards:
+          - type: heading
+            heading: ממ"ד
+            icon: mdi:shield-home
+            badges:
+              - type: entity
+                entity: sensor.mamad_temperature
+                show_state: true
+              - type: entity
+                entity: sensor.mamad_humidity
+                show_state: true
+          - type: tile
+            entity: light.mamad
+            name: ממ"ד
+            icon: mdi:ceiling-light
+            tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+            card_mod: *anim_light
+          - type: tile
+            entity: climate.ac_mamad
+            name: מזגן ממ"ד
+            icon: mdi:fan
+            state_content: [state, current_temperature]
+            features_position: bottom
+            features:
+              - type: climate-hvac-modes
+                hvac_modes: ["off", cool, heat, fan_only, dry]
+              - type: target-temperature
+            grid_options: { columns: 12 }
+            card_mod: *anim_climate
+      - type: grid
+        cards:
+          - type: heading
+            heading: פרוזדור ושירותים
+            icon: mdi:door
+          - type: tile
+            entity: light.hallway
+            name: פרוזדור
+            icon: mdi:wall-sconce-flat
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.guest_toilet
+            name: שירותים
+            icon: mdi:toilet
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.main_bathroom
+            name: שירותים ראשי
+            icon: mdi:shower-head
+            tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+            card_mod: *anim_light
+          - type: tile
+            entity: switch.heater_main_bathroom
+            name: תנור חימום
+            icon: mdi:radiator
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_heat
+          - type: tile
+            entity: sensor.heater_main_bathroom_power
+            name: הספק תנור
+            icon: mdi:flash
+            grid_options: { columns: 6 }
+      - type: grid
+        cards:
+          - type: heading
+            heading: חוץ
+            icon: mdi:tree
+          - type: tile
+            entity: light.garden
+            name: גינה
+            icon: mdi:outdoor-lamp
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.sun_balcony
+            name: מרפסת שמש
+            icon: mdi:coach-lamp
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+      - type: grid
+        cards:
+          - type: heading
+            heading: שואב רובוטי
+            icon: mdi:robot-vacuum
+            badges:
+              - type: entity
+                entity: sensor.dreame_battery_level
+                show_state: true
+          - type: tile
+            entity: vacuum.dreame
+            name: Dreame
+            icon: mdi:robot-vacuum
+            features_position: bottom
+            features:
+              - type: vacuum-commands
+                commands: [start_pause, stop, return_home]
+            grid_options: { columns: 12 }
+            card_mod: *anim_vacuum
+          - type: tile
+            entity: input_select.vacuum_room
+            name: חדר לניקוי
+            features_position: bottom
+            features:
+              - type: select-options
+            grid_options: { columns: 8 }
+          - type: button
+            name: נקה
+            icon: mdi:broom
+            tap_action: { action: perform-action, perform_action: script.vacuum_clean_room }
+            grid_options: { columns: 4, rows: 2 }
+  - title: חשמל
+    path: energy
+    icon: mdi:lightning-bolt
+    type: sections
+    max_columns: 4
+    dense_section_placement: true
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: עכשיו
+            icon: mdi:flash
+          - type: conditional
+            conditions:
+              - condition: or
+                conditions:
+                  - { condition: state, entity: binary_sensor.grid_voltage_high, state: "on" }
+                  - { condition: state, entity: binary_sensor.grid_voltage_low, state: "on" }
+                  - { condition: state, entity: binary_sensor.grid_phase_loss, state: "on" }
+                  - { condition: state, entity: binary_sensor.grid_phase_imbalance, state: "on" }
+            card:
+              type: markdown
+              text_only: true
+              content: >
+                <ha-alert alert-type="error" title="בעיה בחשמל">
+                {% if is_state('binary_sensor.grid_phase_loss','on') %}נפילת פאזה. {% endif %}
+                {% if is_state('binary_sensor.grid_voltage_high','on') %}מתח גבוה. {% endif %}
+                {% if is_state('binary_sensor.grid_voltage_low','on') %}מתח נמוך. {% endif %}
+                {% if is_state('binary_sensor.grid_phase_imbalance','on') %}חוסר איזון בין פאזות. {% endif %}
+                </ha-alert>
+          - type: gauge
+            entity: sensor.grid_power
+            name: הספק כעת
+            unit: W
+            min: 0
+            max: 12000
+            needle: true
+            segments:
+              - { from: 0,    color: "#6FB383" }
+              - { from: 4000, color: "#F2A65A" }
+              - { from: 7500, color: "#E0784A" }
+              - { from: 9500, color: "#D9543A" }
+          - type: tile
+            entity: sensor.cost_per_hour_now
+            name: עלות לשעה בקצב הנוכחי
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: sensor.energy_today
+            name: קוט"ש היום
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.energy_export_month
+            name: החזרה לרשת החודש
+            icon: mdi:solar-power
+            grid_options: { columns: 6 }
+          - type: history-graph
+            title: הספק – 24 שעות
+            hours_to_show: 24
+            entities:
+              - { entity: sensor.grid_power, name: כולל }
+      - type: grid
+        cards:
+          - type: heading
+            heading: פאזה A
+            icon: mdi:sine-wave
+          - type: tile
+            entity: sensor.grid_voltage_a
+            name: מתח
+            icon: mdi:flash-triangle
+            vertical: true
+            grid_options: { columns: 4 }
+          - type: tile
+            entity: sensor.grid_current_a
+            name: זרם
+            icon: mdi:current-ac
+            vertical: true
+            grid_options: { columns: 4 }
+          - type: tile
+            entity: sensor.grid_power_a
+            name: הספק
+            icon: mdi:lightning-bolt
+            vertical: true
+            grid_options: { columns: 4 }
+          - type: heading
+            heading: פאזה B
+            icon: mdi:sine-wave
+          - type: tile
+            entity: sensor.grid_voltage_b
+            name: מתח
+            icon: mdi:flash-triangle
+            vertical: true
+            grid_options: { columns: 4 }
+          - type: tile
+            entity: sensor.grid_current_b
+            name: זרם
+            icon: mdi:current-ac
+            vertical: true
+            grid_options: { columns: 4 }
+          - type: tile
+            entity: sensor.grid_power_b
+            name: הספק
+            icon: mdi:lightning-bolt
+            vertical: true
+            grid_options: { columns: 4 }
+          - type: heading
+            heading: פאזה C
+            icon: mdi:sine-wave
+          - type: tile
+            entity: sensor.grid_voltage_c
+            name: מתח
+            icon: mdi:flash-triangle
+            vertical: true
+            grid_options: { columns: 4 }
+          - type: tile
+            entity: sensor.grid_current_c
+            name: זרם
+            icon: mdi:current-ac
+            vertical: true
+            grid_options: { columns: 4 }
+          - type: tile
+            entity: sensor.grid_power_c
+            name: הספק
+            icon: mdi:lightning-bolt
+            vertical: true
+            grid_options: { columns: 4 }
+          - type: history-graph
+            title: מתח לפי פאזה – 24 שעות
+            hours_to_show: 24
+            entities:
+              - { entity: sensor.grid_voltage_a, name: A }
+              - { entity: sensor.grid_voltage_b, name: B }
+              - { entity: sensor.grid_voltage_c, name: C }
+      - type: grid
+        cards:
+          - type: heading
+            heading: חשבון החשמל
+            icon: mdi:receipt-text
+          - type: tile
+            entity: sensor.bill_month_so_far
+            name: חשבון משוער – עד כה
+            icon: mdi:receipt-text
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: sensor.bill_month_projected
+            name: צפי לסוף החודש
+            icon: mdi:crystal-ball
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: sensor.energy_month
+            name: קוט"ש החודש
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.cost_today
+            name: עלות היום
+            grid_options: { columns: 6 }
+          - type: markdown
+            content: >
+              **איך מחושב?** צריכה מתחילת החודש × מחיר + תשלום קבוע<br>
+              {{ states('sensor.energy_month') | float(0) | round(1) }} קוט"ש × {{ states('input_number.electricity_rate') }} ₪
+              + {{ states('input_number.electricity_fixed_monthly') }} ₪ = **{{ states('sensor.bill_month_so_far') }} ₪**
+              {% if states('input_number.electricity_fixed_monthly') | float(0) == 0 %}<br><ha-alert alert-type="warning">הזינו את התשלום הקבוע החודשי מהחשבון שלכם.</ha-alert>{% endif %}
+          - type: statistics-graph
+            title: צריכה יומית – 14 ימים
+            entities:
+              - { entity: sensor.grid_energy_import, name: קוט"ש }
+            stat_types: [change]
+            chart_type: bar
+            period: day
+            days_to_show: 14
+      - type: grid
+        cards:
+          - type: heading
+            heading: התראות והגדרות
+            icon: mdi:bell-alert
+          - type: tile
+            entity: binary_sensor.grid_voltage_high
+            name: מתח גבוה
+            grid_options: { columns: 6 }
+            card_mod: *anim_alert
+          - type: tile
+            entity: binary_sensor.grid_voltage_low
+            name: מתח נמוך
+            grid_options: { columns: 6 }
+            card_mod: *anim_alert
+          - type: tile
+            entity: binary_sensor.grid_phase_loss
+            name: נפילת פאזה
+            grid_options: { columns: 6 }
+            card_mod: *anim_alert
+          - type: tile
+            entity: binary_sensor.grid_phase_imbalance
+            name: חוסר איזון
+            grid_options: { columns: 6 }
+            card_mod: *anim_alert
+          - type: entities
+            title: תעריף
+            show_header_toggle: false
+            entities:
+              - entity: input_number.electricity_rate
+                name: מחיר לקוט"ש (כולל מע"מ)
+              - entity: input_number.electricity_fixed_monthly
+                name: תשלום קבוע חודשי
+          - type: entities
+            title: ספי התראה
+            show_header_toggle: false
+            entities:
+              - entity: input_number.grid_voltage_high
+                name: מתח גבוה מעל
+              - entity: input_number.grid_voltage_low
+                name: מתח נמוך מתחת
+              - entity: input_number.grid_imbalance_amps
+                name: הפרש זרמים מעל
+          - type: entities
+            title: דמו (עד חיבור המד)
+            show_header_toggle: false
+            entities:
+              - entity: input_number.demo_grid_power
+                name: הספק מדומה
+  - title: שבת
+    path: shabbat
+    icon: mdi:candle
+    type: sections
+    max_columns: 3
+    dense_section_placement: true
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: זמני השבוע
+            icon: mdi:star-david
+          - type: markdown
+            text_only: true
+            content: >
+              <center>
+              <h1>{{ now().strftime('%H:%M') }}</h1>
+              <h3>{{ states('sensor.gregorian_date_he') }}</h3>
+              <h3>{{ states('sensor.hebrew_date') }}</h3>
+              {% if has_value('sensor.jewish_holiday') and states('sensor.jewish_holiday') != '' %}🕎 {{ states('sensor.jewish_holiday') }} · {% endif %}📖 פרשת {{ states('sensor.torah_portion') }}
+              </center>
+          - type: tile
+            entity: sensor.candle_lighting
+            name: הדלקת נרות
+            icon: mdi:candle
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.havdalah
+            name: הבדלה
+            icon: mdi:glass-wine
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.sunset
+            name: שקיעה היום
+            icon: mdi:weather-sunset-down
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: binary_sensor.shabbat_or_holiday
+            name: שבת/חג עכשיו
+            icon: mdi:candle
+            grid_options: { columns: 6 }
+      - type: grid
+        cards:
+          - type: heading
+            heading: מצב שבת
+            icon: mdi:toggle-switch
+          - type: tile
+            entity: input_boolean.shabbat_mode
+            name: מצב שבת
+            icon: mdi:candle
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: input_boolean.shabbat_auto
+            name: אוטומטי לפי לוח שנה
+            icon: mdi:calendar-star
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: entities
+            title: לפני כניסת שבת
+            show_header_toggle: false
+            entities:
+              - entity: input_boolean.shabbat_boiler_before
+                name: להדליק דוד
+              - entity: input_number.shabbat_prep_minutes
+                name: כמה דקות לפני הדלקת נרות
+          - type: entities
+            title: בכניסת שבת
+            show_header_toggle: false
+            entities:
+              - entity: input_boolean.shabbat_close_shutters
+                name: להוריד תריסים
+              - entity: input_number.shabbat_shutter_position
+                name: לגובה
+              - entity: input_boolean.shabbat_lights_on
+                name: להדליק אורות שבת
+      - type: grid
+        cards:
+          - type: heading
+            heading: לוח זמנים בשבת
+            icon: mdi:clock-outline
+          - type: entities
+            title: תאורה
+            show_header_toggle: false
+            entities:
+              - entity: input_boolean.shabbat_lights_off_night
+                name: לכבות בלילה
+              - entity: input_datetime.shabbat_lights_off_time
+                name: בשעה
+              - entity: input_boolean.shabbat_lights_on_morning
+                name: להדליק בבוקר
+              - entity: input_datetime.shabbat_lights_on_time
+                name: בשעה
+          - type: entities
+            title: מזגנים
+            show_header_toggle: false
+            entities:
+              - entity: input_boolean.shabbat_ac_schedule
+                name: לפי לוח זמנים
+              - entity: input_select.shabbat_ac_mode
+                name: מצב
+              - entity: input_number.shabbat_ac_temperature
+                name: טמפרטורה
+              - entity: input_datetime.shabbat_ac_on_time
+                name: הפעלה בשעה
+              - entity: input_datetime.shabbat_ac_off_time
+                name: כיבוי בשעה
+          - type: entities
+            title: דוד
+            show_header_toggle: false
+            entities:
+              - entity: input_boolean.shabbat_boiler_motzash
+                name: לקראת מוצאי שבת
+              - entity: input_datetime.shabbat_boiler_time
+                name: בשעה
+  - title: אוטומציות
+    path: automations
+    icon: mdi:robot-happy
+    type: sections
+    max_columns: 4
+    dense_section_placement: true
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: יציאה וכניסה
+            icon: mdi:home-account
+          - type: entities
+            title: כשכולם יוצאים
+            show_header_toggle: false
+            entities:
+              - entity: input_number.away_delay_minutes
+                name: להמתין
+              - entity: input_boolean.away_lights_off
+                name: לכבות אורות
+              - entity: input_boolean.away_ac_off
+                name: לכבות מזגנים
+              - entity: input_boolean.away_boiler_off
+                name: לכבות דוד ותנורים
+              - entity: input_boolean.away_close_shutters
+                name: לסגור תריסים
+          - type: entities
+            title: כשהראשון מגיע
+            show_header_toggle: false
+            entities:
+              - entity: input_boolean.arrive_lights
+                name: אור בפרוזדור ובסלון (בחושך)
+              - entity: input_boolean.arrive_open_shutter
+                name: לפתוח תריס סלון (ביום)
+              - entity: input_boolean.arrive_ac_on
+                name: להפעיל מזגן מרכזי
+      - type: grid
+        cards:
+          - type: heading
+            heading: לילה טוב ובוקר טוב
+            icon: mdi:weather-night
+          - type: entities
+            title: לילה טוב 🌙
+            show_header_toggle: false
+            entities:
+              - entity: input_boolean.good_night_auto
+                name: אוטומטי
+              - entity: input_datetime.good_night_time
+                name: בשעה
+              - entity: input_boolean.good_night_close_shutters
+                name: לסגור תריסים
+              - entity: input_boolean.good_night_ac_off
+                name: לכבות מזגן מרכזי
+          - type: entities
+            title: בוקר טוב ☀️
+            show_header_toggle: false
+            entities:
+              - entity: input_boolean.good_morning_auto
+                name: אוטומטי (א'-ה')
+              - entity: input_boolean.good_morning_friday
+                name: גם בשישי
+              - entity: input_datetime.good_morning_time
+                name: בשעה
+              - entity: input_boolean.good_morning_open_shutters
+                name: לפתוח תריסים
+              - entity: input_number.good_morning_shutter_position
+                name: לגובה
+              - entity: input_boolean.good_morning_kitchen_light
+                name: אור במטבח
+              - entity: input_boolean.good_morning_boiler
+                name: להדליק דוד
+      - type: grid
+        cards:
+          - type: heading
+            heading: דוד ותנורים
+            icon: mdi:water-boiler
+          - type: entities
+            title: דוד
+            show_header_toggle: false
+            entities:
+              - entity: input_number.boiler_duration_minutes
+                name: משך הפעלה
+              - entity: input_boolean.boiler_slot1_enabled
+                name: תזמון 1
+              - entity: input_datetime.boiler_slot1_time
+                name: בשעה
+              - entity: input_boolean.boiler_slot2_enabled
+                name: תזמון 2
+              - entity: input_datetime.boiler_slot2_time
+                name: בשעה
+              - entity: input_number.boiler_max_minutes
+                name: 🔒 כיבוי בטיחות אחרי
+          - type: entities
+            title: תנורי חימום
+            show_header_toggle: false
+            entities:
+              - entity: input_number.heater_auto_off_minutes
+                name: 🔒 כיבוי אוטומטי אחרי
+      - type: grid
+        cards:
+          - type: heading
+            heading: טאבלט קיר
+            icon: mdi:tablet
+          - type: tile
+            entity: sensor.tablet_battery_level
+            name: סוללת טאבלט
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: switch.tablet_charger
+            name: מטען
+            icon: mdi:power-plug-battery
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: entities
+            title: טעינה חכמה
+            show_header_toggle: false
+            entities:
+              - entity: input_number.tablet_charge_min
+                name: להתחיל מתחת ל-
+              - entity: input_number.tablet_charge_max
+                name: להפסיק מעל
+          - type: entities
+            title: דמו
+            show_header_toggle: false
+            entities:
+              - entity: input_number.demo_tablet_battery
+                name: סוללה מדומה
+  - title: טאבלט
+    path: tablet
+    icon: mdi:tablet-dashboard
+    type: sections
+    max_columns: 3
+    dense_section_placement: true
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            text_only: true
+            content: >
+              <center>
+              <h1>{{ now().strftime('%H:%M') }}</h1>
+              <h3>{{ states('sensor.gregorian_date_he') }}</h3>
+              <h3>{{ states('sensor.hebrew_date') }}</h3>
+              {% if has_value('sensor.jewish_holiday') and states('sensor.jewish_holiday') != '' %}🕎 {{ states('sensor.jewish_holiday') }} · {% endif %}📖 פרשת {{ states('sensor.torah_portion') }}
+              </center>
+          - type: tile
+            entity: sensor.candle_lighting
+            name: הדלקת נרות
+            icon: mdi:candle
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.havdalah
+            name: הבדלה
+            icon: mdi:glass-wine
+            grid_options: { columns: 6 }
+          - type: weather-forecast
+            entity: weather.forecast_home
+            name: הבית
+            show_current: true
+            show_forecast: true
+            forecast_type: daily
+          - type: tile
+            entity: climate.ac_central
+            name: מזגן מרכזי
+            icon: mdi:fan
+            state_content: [state, current_temperature]
+            grid_options: { columns: 6 }
+            card_mod: *anim_climate
+          - type: tile
+            entity: climate.ac_parents
+            name: מזגן הורים
+            icon: mdi:fan
+            state_content: [state, current_temperature]
+            grid_options: { columns: 6 }
+            card_mod: *anim_climate
+          - type: tile
+            entity: climate.ac_bedroom
+            name: מזגן חדר שינה
+            icon: mdi:fan
+            state_content: [state, current_temperature]
+            grid_options: { columns: 6 }
+            card_mod: *anim_climate
+          - type: tile
+            entity: climate.ac_mamad
+            name: מזגן ממ"ד
+            icon: mdi:fan
+            state_content: [state, current_temperature]
+            grid_options: { columns: 6 }
+            card_mod: *anim_climate
+      - type: grid
+        cards:
+          - type: tile
+            entity: group.all_lights
+            name: כל האורות
+            icon: mdi:lightbulb-group
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: group.all_shutters
+            name: כל התריסים
+            icon: mdi:window-shutter-settings
+            tap_action: { action: more-info }
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: light.living_room
+            name: סלון
+            icon: mdi:ceiling-light
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.dining
+            name: פינת אוכל
+            icon: mdi:chandelier
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.kitchen
+            name: מטבח
+            icon: mdi:ceiling-light
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.hallway
+            name: פרוזדור
+            icon: mdi:wall-sconce-flat
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.parents_bedroom
+            name: חדר הורים
+            icon: mdi:bed-king
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.bedroom
+            name: חדר שינה
+            icon: mdi:bed
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.garden
+            name: גינה
+            icon: mdi:outdoor-lamp
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.sun_balcony
+            name: מרפסת
+            icon: mdi:coach-lamp
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: tile
+            entity: switch.boiler
+            name: דוד
+            icon: mdi:water-boiler
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_heat
+          - type: tile
+            entity: input_boolean.shabbat_mode
+            name: מצב שבת
+            icon: mdi:candle
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_light
+          - type: button
+            name: בוקר טוב
+            icon: mdi:weather-sunny
+            tap_action: { action: perform-action, perform_action: script.good_morning }
+            grid_options: { columns: 6, rows: 1 }
+          - type: button
+            name: לילה טוב
+            icon: mdi:weather-night
+            tap_action: { action: perform-action, perform_action: script.good_night }
+            grid_options: { columns: 6, rows: 1 }
+      - type: grid
+        cards:
+          - type: tile
+            entity: cover.living_room_shutter
+            name: תריס סלון
+            features_position: bottom
+            features:
+              - type: cover-open-close
+            grid_options: { columns: 12 }
+            card_mod: *anim_cover
+          - type: tile
+            entity: cover.kitchen_shutter
+            name: תריס מטבח
+            features_position: bottom
+            features:
+              - type: cover-open-close
+            grid_options: { columns: 12 }
+            card_mod: *anim_cover
+          - type: tile
+            entity: cover.parents_shutter
+            name: תריס חדר הורים
+            features_position: bottom
+            features:
+              - type: cover-open-close
+            grid_options: { columns: 12 }
+            card_mod: *anim_cover
+          - type: tile
+            entity: cover.bedroom_shutter
+            name: תריס חדר שינה
+            features_position: bottom
+            features:
+              - type: cover-open-close
+            grid_options: { columns: 12 }
+            card_mod: *anim_cover
+          - type: tile
+            entity: sensor.grid_power
+            name: צריכה כעת
+            icon: mdi:flash
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.bill_month_so_far
+            name: חשבון החודש
+            grid_options: { columns: 6 }

@@ -1,0 +1,44 @@
+# ============================================================
+#  טאבלט קיר (Galaxy Tab A9+) – טעינה חכמה לשמירה על הסוללה
+#  המטען מחובר ל-ZBMINIR2. הסוללה מגיעה מאפליקציית HA Companion.
+# ============================================================
+
+input_number:
+  tablet_charge_min:
+    name: "להתחיל טעינה מתחת ל-"
+    icon: mdi:battery-charging-20
+    min: 10
+    max: 60
+    step: 5
+    unit_of_measurement: "%"
+  tablet_charge_max:
+    name: "להפסיק טעינה מעל"
+    icon: mdi:battery-charging-80
+    min: 50
+    max: 100
+    step: 5
+    unit_of_measurement: "%"
+
+automation:
+  - id: tablet_charging
+    alias: "Tablet - Smart Charging"
+    description: "טוען את הטאבלט רק בין האחוזים שנקבעו"
+    mode: single
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.tablet_battery_level
+        below: input_number.tablet_charge_min
+        id: "on"
+      - trigger: numeric_state
+        entity_id: sensor.tablet_battery_level
+        above: input_number.tablet_charge_max
+        id: "off"
+      # אם הסוללה לא מדווחת חצי שעה – מטעינים ליתר ביטחון
+      - trigger: state
+        entity_id: sensor.tablet_battery_level
+        to: unavailable
+        for: { minutes: 30 }
+        id: "on"
+    actions:
+      - action: "switch.turn_{{ trigger.id }}"
+        target: { entity_id: switch.tablet_charger }

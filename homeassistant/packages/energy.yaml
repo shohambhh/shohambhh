@@ -1,0 +1,181 @@
+# ============================================================
+#  חשמל – מד אנרגיה תלת-פאזי EARU (Tuya Local)
+#  עלות, חשבון משוער, והתראות על מתח / נפילת פאזה / חוסר איזון.
+#  לוח האנרגיה של HA: הגדרות > לוחות מחוונים > אנרגיה >
+#    צריכה מהרשת: sensor.grid_energy_import | החזרה: sensor.grid_energy_export
+#    מחיר: "ישות עם המחיר הנוכחי" = input_number.electricity_rate
+# ============================================================
+
+input_number:
+  electricity_rate:
+    name: "מחיר לקוט\"ש (כולל מע\"מ)"
+    icon: mdi:cash
+    min: 0.1
+    max: 3
+    step: 0.0001
+    mode: box
+    unit_of_measurement: "ILS/kWh"
+  electricity_fixed_monthly:
+    name: "תשלום קבוע חודשי (₪)"
+    icon: mdi:cash-lock
+    min: 0
+    max: 500
+    step: 0.01
+    mode: box
+    unit_of_measurement: "₪"
+  grid_voltage_high:
+    name: "סף מתח גבוה"
+    icon: mdi:arrow-up-bold
+    min: 235
+    max: 270
+    step: 1
+    mode: box
+    unit_of_measurement: "V"
+  grid_voltage_low:
+    name: "סף מתח נמוך"
+    icon: mdi:arrow-down-bold
+    min: 180
+    max: 225
+    step: 1
+    mode: box
+    unit_of_measurement: "V"
+  grid_imbalance_amps:
+    name: "סף חוסר איזון בין פאזות"
+    icon: mdi:scale-unbalanced
+    min: 5
+    max: 60
+    step: 1
+    mode: box
+    unit_of_measurement: "A"
+
+utility_meter:
+  energy_today:
+    name: "Energy Today"
+    source: sensor.grid_energy_import
+    cycle: daily
+  energy_month:
+    name: "Energy Month"
+    source: sensor.grid_energy_import
+    cycle: monthly
+  energy_export_month:
+    name: "Energy Export Month"
+    source: sensor.grid_energy_export
+    cycle: monthly
+
+template:
+  - sensor:
+      - name: "Cost Today"
+        unique_id: electricity_cost_today
+        unit_of_measurement: "₪"
+        device_class: monetary
+        icon: mdi:cash
+        state: >
+          {{ (states('sensor.energy_today') | float(0)
+              * states('input_number.electricity_rate') | float(0)) | round(2) }}
+
+      # חשבון משוער החודש = צריכה מתחילת החודש × מחיר + תשלום קבוע
+      - name: "Bill Month So Far"
+        unique_id: electricity_bill_month_so_far
+        unit_of_measurement: "₪"
+        device_class: monetary
+        icon: mdi:receipt-text
+        state: >
+          {{ (states('sensor.energy_month') | float(0)
+              * states('input_number.electricity_rate') | float(0)
+              + states('input_number.electricity_fixed_monthly') | float(0)) | round(2) }}
+
+      # צפי לסוף החודש לפי קצב הצריכה עד עכשיו
+      - name: "Bill Month Projected"
+        unique_id: electricity_bill_month_projected
+        unit_of_measurement: "₪"
+        device_class: monetary
+        icon: mdi:crystal-ball
+        state: >
+          {% set month_start = today_at().replace(day=1) %}
+          {% set lr = state_attr('sensor.energy_month', 'last_reset') %}
+          {% set start = [month_start, as_datetime(lr)] | max if lr else month_start %}
+          {% set elapsed = [(now() - start).total_seconds() / 86400, 0.5] | max %}
+          {% set next_month = (month_start + timedelta(days=32)).replace(day=1) %}
+          {% set days_left = (next_month - now()).total_seconds() / 86400 %}
+          {% set kwh = states('sensor.energy_month') | float(0) %}
+          {% set projected_kwh = kwh + kwh / elapsed * days_left %}
+          {{ (projected_kwh * states('input_number.electricity_rate') | float(0)
+              + states('input_number.electricity_fixed_monthly') | float(0)) | round(0) }}
+
+      - name: "Cost Per Hour Now"
+        unique_id: electricity_cost_per_hour
+        unit_of_measurement: "₪/h"
+        icon: mdi:cash-clock
+        state: >
+          {{ (states('sensor.grid_power') | float(0) / 1000
+              * states('input_number.electricity_rate') | float(0)) | round(2) }}
+
+  - binary_sensor:
+      - name: "Grid Voltage High"
+        unique_id: grid_voltage_high
+        device_class: problem
+        icon: mdi:flash-alert
+        delay_on: { minutes: 1 }
+        state: >
+          {% set lim = states('input_number.grid_voltage_high') | float(253) %}
+          {{ [states('sensor.grid_voltage_a'), states('sensor.grid_voltage_b'),
+              states('sensor.grid_voltage_c')] | map('float', 0) | select('>', lim) | list | count > 0 }}
+      - name: "Grid Voltage Low"
+        unique_id: grid_voltage_low
+        device_class: problem
+        icon: mdi:flash-alert-outline
+        delay_on: { minutes: 1 }
+        state: >
+          {% set lim = states('input_number.grid_voltage_low') | float(207) %}
+          {% set v = [states('sensor.grid_voltage_a'), states('sensor.grid_voltage_b'),
+                      states('sensor.grid_voltage_c')] | map('float', 0) | list %}
+          {{ v | select('>', 50) | select('<', lim) | list | count > 0 }}
+      - name: "Grid Phase Loss"
+        unique_id: grid_phase_loss
+        device_class: problem
+        icon: mdi:flash-off
+        delay_on: { seconds: 15 }
+        state: >
+          {{ [states('sensor.grid_voltage_a'), states('sensor.grid_voltage_b'),
+              states('sensor.grid_voltage_c')] | map('float', 0) | select('<', 50) | list | count > 0 }}
+      - name: "Grid Phase Imbalance"
+        unique_id: grid_phase_imbalance
+        device_class: problem
+        icon: mdi:scale-unbalanced
+        delay_on: { minutes: 5 }
+        state: >
+          {% set i = [states('sensor.grid_current_a'), states('sensor.grid_current_b'),
+                      states('sensor.grid_current_c')] | map('float', 0) | list %}
+          {{ (i | max) - (i | min) > states('input_number.grid_imbalance_amps') | float(16) }}
+
+automation:
+  - id: grid_alert
+    alias: "Grid - Alert"
+    description: "התראה לטלפון: מתח גבוה/נמוך, נפילת פאזה, חוסר איזון"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.grid_voltage_high
+        to: "on"
+        id: high
+      - trigger: state
+        entity_id: binary_sensor.grid_voltage_low
+        to: "on"
+        id: low
+      - trigger: state
+        entity_id: binary_sensor.grid_phase_loss
+        to: "on"
+        id: loss
+      - trigger: state
+        entity_id: binary_sensor.grid_phase_imbalance
+        to: "on"
+        id: imbalance
+    actions:
+      - action: script.notify_phones
+        data:
+          title: >
+            {{ {'high': '⚡ מתח גבוה', 'low': '⚡ מתח נמוך',
+                'loss': '🚨 נפילת פאזה', 'imbalance': '⚖️ חוסר איזון בין פאזות'}[trigger.id] }}
+          message: >
+            מתח: A {{ states('sensor.grid_voltage_a') }}V · B {{ states('sensor.grid_voltage_b') }}V · C {{ states('sensor.grid_voltage_c') }}V
+            | זרם: A {{ states('sensor.grid_current_a') }}A · B {{ states('sensor.grid_current_b') }}A · C {{ states('sensor.grid_current_c') }}A

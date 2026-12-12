@@ -1,0 +1,77 @@
+# ============================================================
+#  בית – קבוצות מכשירים והתראות לטלפון
+# ============================================================
+
+group:
+  all_lights:
+    name: "כל האורות"
+    entities:
+      - light.living_room
+      - light.kitchen
+      - light.dining
+      - light.hallway
+      - light.guest_toilet
+      - light.parents_bedroom
+      - light.bedroom
+      - light.main_bathroom
+      - light.parents_bathroom
+      - light.mamad
+      - light.garden
+      - light.sun_balcony
+  all_shutters:
+    name: "כל התריסים"
+    entities:
+      - cover.living_room_shutter
+      - cover.parents_shutter
+      - cover.bedroom_shutter
+      - cover.kitchen_shutter
+  all_ac:
+    name: "כל המזגנים"
+    entities:
+      - climate.ac_central
+      - climate.ac_parents
+      - climate.ac_bedroom
+      - climate.ac_mamad
+  all_heaters:
+    name: "תנורי חימום"
+    entities:
+      - switch.heater_main_bathroom
+      - switch.heater_parents_bathroom
+  # אורות שנשארים דולקים בשבת (וכבים בשעה שנקבעה)
+  shabbat_lights:
+    name: "אורות שבת"
+    entities:
+      - light.living_room
+      - light.dining
+      - light.kitchen
+      - light.hallway
+
+script:
+  # ---- שליחת התראה: לטלפון + הודעה בתוך Home Assistant ----
+  notify_phones:
+    alias: "שליחת התראה"
+    icon: mdi:cellphone-message
+    mode: queued
+    fields:
+      title:   { description: "כותרת", example: "⚡ מתח גבוה" }
+      message: { description: "תוכן",  example: "פאזה A: 258V" }
+    variables:
+      # אחרי התקנת אפליקציית Companion בטלפון – כתבו כאן את שירות ההתראות שלו,
+      # למשל: notify.mobile_app_shoham_phone  (אפשר כמה, מופרדים בפסיק)
+      phone_services: ""
+    sequence:
+      - action: persistent_notification.create
+        data:
+          title: "{{ title }}"
+          message: "{{ message }}"
+      - repeat:
+          for_each: "{{ phone_services.split(',') | map('trim') | reject('eq', '') | list }}"
+          sequence:
+            - action: "{{ repeat.item }}"
+              continue_on_error: true
+              data:
+                title: "{{ title }}"
+                message: "{{ message }}"
+                data:
+                  ttl: 0
+                  priority: high

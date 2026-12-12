@@ -1,0 +1,221 @@
+# ============================================================
+#  שבת וחגים – מצב שבת אוטומטי לפי Jewish Calendar
+#  כל ההגדרות נערכות מהדשבורד (לשונית "שבת"). כל פעולה ניתנת לכיבוי.
+#  ⚠ הפרטים המדויקים עוד לא נקבעו סופית – אלה ברירות מחדל לעריכה.
+# ============================================================
+
+input_boolean:
+  shabbat_mode:              { name: "מצב שבת",                    icon: mdi:candle }
+  shabbat_auto:              { name: "מצב שבת אוטומטי",            icon: mdi:calendar-star }
+  shabbat_boiler_before:     { name: "דוד לפני כניסת שבת",         icon: mdi:water-boiler }
+  shabbat_close_shutters:    { name: "תריסים בכניסת שבת",          icon: mdi:window-shutter }
+  shabbat_lights_on:         { name: "אורות שבת בכניסה",           icon: mdi:lightbulb-group }
+  shabbat_lights_off_night:  { name: "כיבוי אורות שבת בלילה",      icon: mdi:lightbulb-off }
+  shabbat_lights_on_morning: { name: "הדלקת אורות שבת בבוקר",      icon: mdi:weather-sunset-up }
+  shabbat_ac_schedule:       { name: "מזגנים לפי לוח זמנים בשבת",  icon: mdi:air-conditioner }
+  shabbat_boiler_motzash:    { name: "דוד לקראת מוצאי שבת",        icon: mdi:shower-head }
+
+input_number:
+  shabbat_prep_minutes:
+    name: "דקות לפני הדלקת נרות"
+    icon: mdi:timer-sand
+    min: 0
+    max: 240
+    step: 5
+    unit_of_measurement: "דק'"
+  shabbat_shutter_position:
+    name: "גובה תריסים בשבת"
+    icon: mdi:window-shutter
+    min: 0
+    max: 100
+    step: 5
+    unit_of_measurement: "%"
+  shabbat_ac_temperature:
+    name: "טמפרטורת מזגנים בשבת"
+    icon: mdi:thermometer
+    min: 16
+    max: 30
+    step: 1
+    unit_of_measurement: "°C"
+
+input_select:
+  shabbat_ac_mode:
+    name: "מצב מזגנים בשבת"
+    icon: mdi:snowflake-thermometer
+    options: [cool, heat]
+
+input_datetime:
+  shabbat_lights_off_time:  { name: "כיבוי אורות שבת",       has_date: false, has_time: true }
+  shabbat_lights_on_time:   { name: "הדלקת אורות בבוקר",     has_date: false, has_time: true }
+  shabbat_ac_on_time:       { name: "הפעלת מזגנים בשבת",     has_date: false, has_time: true }
+  shabbat_ac_off_time:      { name: "כיבוי מזגנים בשבת",     has_date: false, has_time: true }
+  shabbat_boiler_time:      { name: "דוד בשבת אחה\"צ",       has_date: false, has_time: true }
+
+script:
+  shabbat_start:
+    alias: "כניסת שבת"
+    icon: mdi:candle
+    mode: single
+    sequence:
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.shabbat_mode }
+      - action: switch.turn_off
+        target: { entity_id: switch.boiler }
+      - if:
+          - condition: state
+            entity_id: input_boolean.shabbat_close_shutters
+            state: "on"
+        then:
+          - action: cover.set_cover_position
+            target: { entity_id: group.all_shutters }
+            data: { position: "{{ states('input_number.shabbat_shutter_position') | int(20) }}" }
+      - if:
+          - condition: state
+            entity_id: input_boolean.shabbat_lights_on
+            state: "on"
+        then:
+          - action: light.turn_on
+            target: { entity_id: group.shabbat_lights }
+
+  shabbat_end:
+    alias: "צאת שבת"
+    icon: mdi:weather-night
+    mode: single
+    sequence:
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.shabbat_mode }
+      - action: light.turn_on
+        target: { entity_id: [light.living_room, light.kitchen] }
+
+automation:
+  - id: shabbat_prep
+    alias: "Shabbat - Boiler Before Candle Lighting"
+    description: "מדליק דוד X דקות לפני הדלקת נרות"
+    mode: single
+    triggers:
+      - trigger: template
+        value_template: >
+          {% set c = states('sensor.candle_lighting') %}
+          {% if c in ['unknown', 'unavailable', 'none', ''] %}false{% else %}
+            {% set c = as_datetime(c) %}
+            {{ c - timedelta(minutes=states('input_number.shabbat_prep_minutes') | int(60)) <= now() < c }}
+          {% endif %}
+    conditions:
+      - condition: state
+        entity_id: input_boolean.shabbat_auto
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.shabbat_boiler_before
+        state: "on"
+    actions:
+      - action: script.turn_on
+        target: { entity_id: script.boiler_timer }
+
+  - id: shabbat_start
+    alias: "Shabbat - Start"
+    description: "כניסת שבת/חג – מפעיל מצב שבת"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.shabbat_or_holiday
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.shabbat_auto
+        state: "on"
+    actions:
+      - action: script.shabbat_start
+
+  - id: shabbat_end
+    alias: "Shabbat - End"
+    description: "צאת שבת/חג – מכבה מצב שבת ומדליק אור"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.shabbat_or_holiday
+        from: "on"
+        to: "off"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.shabbat_auto
+        state: "on"
+    actions:
+      - action: script.shabbat_end
+
+  - id: shabbat_schedule
+    alias: "Shabbat - Schedule"
+    description: "לוח הזמנים בשבת: אורות, מזגנים ודוד – לפי השעות שנקבעו"
+    mode: queued
+    triggers:
+      - trigger: time
+        at: input_datetime.shabbat_lights_off_time
+        id: lights_off
+      - trigger: time
+        at: input_datetime.shabbat_lights_on_time
+        id: lights_on
+      - trigger: time
+        at: input_datetime.shabbat_ac_on_time
+        id: ac_on
+      - trigger: time
+        at: input_datetime.shabbat_ac_off_time
+        id: ac_off
+      - trigger: time
+        at: input_datetime.shabbat_boiler_time
+        id: boiler
+    conditions:
+      - condition: state
+        entity_id: input_boolean.shabbat_mode
+        state: "on"
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: lights_off
+              - condition: state
+                entity_id: input_boolean.shabbat_lights_off_night
+                state: "on"
+            sequence:
+              - action: light.turn_off
+                target: { entity_id: group.shabbat_lights }
+          - conditions:
+              - condition: trigger
+                id: lights_on
+              - condition: state
+                entity_id: input_boolean.shabbat_lights_on_morning
+                state: "on"
+            sequence:
+              - action: light.turn_on
+                target: { entity_id: group.shabbat_lights }
+          - conditions:
+              - condition: trigger
+                id: ac_on
+              - condition: state
+                entity_id: input_boolean.shabbat_ac_schedule
+                state: "on"
+            sequence:
+              - action: climate.set_hvac_mode
+                target: { entity_id: group.all_ac }
+                data: { hvac_mode: "{{ states('input_select.shabbat_ac_mode') }}" }
+                continue_on_error: true
+              - action: climate.set_temperature
+                target: { entity_id: group.all_ac }
+                data: { temperature: "{{ states('input_number.shabbat_ac_temperature') | int(24) }}" }
+                continue_on_error: true
+          - conditions:
+              - condition: trigger
+                id: ac_off
+              - condition: state
+                entity_id: input_boolean.shabbat_ac_schedule
+                state: "on"
+            sequence:
+              - action: climate.turn_off
+                target: { entity_id: group.all_ac }
+          - conditions:
+              - condition: trigger
+                id: boiler
+              - condition: state
+                entity_id: input_boolean.shabbat_boiler_motzash
+                state: "on"
+            sequence:
+              - action: script.turn_on
+                target: { entity_id: script.boiler_timer }

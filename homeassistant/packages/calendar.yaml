@@ -1,5 +1,7 @@
 # ============================================================
-#  תאריך לועזי + תאריך עברי + זמני שבת
+#  יומן ותאריכים – תאריך לועזי, תאריך עברי, זמני שבת
+#  יומן משפחתי: Local Calendar בשם "Family" (calendar.family) – כל בני הבית
+#  יכולים להוסיף אירועים מהדשבורד, מהטאבלט או מהאפליקציה.
 #
 #  דורש את האינטגרציה "Jewish Calendar" (לוח שנה עברי):
 #  הגדרות > מכשירים ושירותים > הוסף אינטגרציה > Jewish Calendar
@@ -48,6 +50,13 @@ template:
         icon: mdi:weather-night
         state: "{{ states('sensor.jewish_calendar_upcoming_havdalah') }}"
         availability: "{{ has_value('sensor.jewish_calendar_upcoming_havdalah') }}"
+
+      - name: "Sunset"
+        unique_id: sunset_display
+        device_class: timestamp
+        icon: mdi:weather-sunset-down
+        state: "{{ states('sensor.jewish_calendar_sunset_shkia') }}"
+        availability: "{{ has_value('sensor.jewish_calendar_sunset_shkia') }}"
 
   - binary_sensor:
       - name: "Shabbat Or Holiday"

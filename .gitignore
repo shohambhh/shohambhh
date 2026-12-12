@@ -1,0 +1,24 @@
+# ---- סודות – לעולם לא נכנסים ל-git ----
+secrets.yaml
+**/secrets.yaml
+.env
+*.pem
+*.key
+*.crt
+
+# ---- נתוני ריצה של Home Assistant (כוללים טוקנים והיסטוריה) ----
+.storage/
+.cloud/
+.HA_VERSION
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.log.*
+home-assistant.log*
+known_devices.yaml
+deps/
+tts/
+backups/
+zigbee2mqtt/
+__pycache__/

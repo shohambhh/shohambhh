@@ -1,0 +1,48 @@
+# ============================================================
+#  שואב רובוטי Dreame (אינטגרציית Dreame Vacuum מ-HACS)
+#  ניקוי לפי חדר: אחרי החיבור, בודקים במפה באפליקציה את מספרי החדרים
+#  (segments) ומעדכנים את הטבלה room_segments למטה.
+# ============================================================
+
+input_select:
+  vacuum_room:
+    name: "חדר לניקוי"
+    icon: mdi:floor-plan
+    options:
+      - סלון
+      - מטבח
+      - פינת אוכל
+      - פרוזדור
+      - חדר הורים
+      - חדר שינה
+      - ממ"ד
+
+script:
+  vacuum_clean_room:
+    alias: "שואב – ניקוי חדר"
+    icon: mdi:robot-vacuum
+    mode: single
+    fields:
+      room: { description: "שם החדר", example: "סלון" }
+    variables:
+      room_segments:
+        "סלון": 1
+        "מטבח": 2
+        "פינת אוכל": 3
+        "פרוזדור": 4
+        "חדר הורים": 5
+        "חדר שינה": 6
+        "ממ\"ד": 7
+      target_room: "{{ room if room is defined else states('input_select.vacuum_room') }}"
+    sequence:
+      - if:
+          - condition: template
+            value_template: "{{ state_attr('vacuum.dreame', 'demo') == 'true' }}"
+        then:
+          - action: vacuum.start
+            target: { entity_id: vacuum.dreame }
+        else:
+          - action: dreame_vacuum.vacuum_clean_segment
+            target: { entity_id: vacuum.dreame }
+            data:
+              segments: ["{{ room_segments[target_room] }}"]

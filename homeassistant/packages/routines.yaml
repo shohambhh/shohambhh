@@ -1,0 +1,244 @@
+# ============================================================
+#  שגרות – יציאה/כניסה הביתה, לילה טוב, בוקר טוב
+#  ההגדרות נערכות מהדשבורד (לשונית "אוטומציות"). לא פועלות במצב שבת.
+# ============================================================
+
+input_boolean:
+  away_lights_off:            { name: "יציאה – כיבוי כל האורות",       icon: mdi:lightbulb-off }
+  away_ac_off:                { name: "יציאה – כיבוי מזגנים",          icon: mdi:air-conditioner }
+  away_boiler_off:            { name: "יציאה – כיבוי דוד ותנורים",     icon: mdi:water-boiler-off }
+  away_close_shutters:        { name: "יציאה – סגירת תריסים",          icon: mdi:window-shutter }
+  arrive_lights:              { name: "הגעה – אור בפרוזדור ובסלון (בחושך)", icon: mdi:lightbulb-on }
+  arrive_open_shutter:        { name: "הגעה – פתיחת תריס סלון (ביום)", icon: mdi:window-shutter-open }
+  arrive_ac_on:               { name: "הגעה – הפעלת מזגן מרכזי",       icon: mdi:air-conditioner }
+  good_night_auto:            { name: "לילה טוב אוטומטי",              icon: mdi:weather-night }
+  good_night_close_shutters:  { name: "לילה טוב – סגירת תריסים",       icon: mdi:window-shutter }
+  good_night_ac_off:          { name: "לילה טוב – כיבוי מזגן מרכזי",   icon: mdi:air-conditioner }
+  good_morning_auto:          { name: "בוקר טוב אוטומטי",              icon: mdi:weather-sunny }
+  good_morning_friday:        { name: "בוקר טוב – גם בשישי",           icon: mdi:calendar-weekend }
+  good_morning_open_shutters: { name: "בוקר טוב – פתיחת תריסים",       icon: mdi:window-shutter-open }
+  good_morning_kitchen_light: { name: "בוקר טוב – אור במטבח",          icon: mdi:coffee }
+  good_morning_boiler:        { name: "בוקר טוב – הדלקת דוד",          icon: mdi:water-boiler }
+
+input_number:
+  away_delay_minutes:
+    name: "המתנה לפני מצב יציאה"
+    icon: mdi:timer-outline
+    min: 0
+    max: 30
+    step: 1
+    unit_of_measurement: "דק'"
+  good_morning_shutter_position:
+    name: "פתיחת תריסים בבוקר"
+    icon: mdi:window-shutter-open
+    min: 0
+    max: 100
+    step: 5
+    unit_of_measurement: "%"
+
+input_datetime:
+  good_night_time:   { name: "שעת לילה טוב", has_date: false, has_time: true }
+  good_morning_time: { name: "שעת בוקר טוב", has_date: false, has_time: true }
+
+script:
+  good_night:
+    alias: "לילה טוב"
+    icon: mdi:weather-night
+    mode: single
+    sequence:
+      - action: light.turn_off
+        target: { entity_id: group.all_lights }
+      - action: switch.turn_off
+        target: { entity_id: group.all_heaters }
+      - if:
+          - condition: state
+            entity_id: input_boolean.good_night_close_shutters
+            state: "on"
+        then:
+          - action: cover.close_cover
+            target: { entity_id: group.all_shutters }
+      - if:
+          - condition: state
+            entity_id: input_boolean.good_night_ac_off
+            state: "on"
+        then:
+          - action: climate.turn_off
+            target: { entity_id: climate.ac_central }
+
+  good_morning:
+    alias: "בוקר טוב"
+    icon: mdi:weather-sunny
+    mode: single
+    sequence:
+      - if:
+          - condition: state
+            entity_id: input_boolean.good_morning_kitchen_light
+            state: "on"
+        then:
+          - action: light.turn_on
+            target: { entity_id: light.kitchen }
+      - if:
+          - condition: state
+            entity_id: input_boolean.good_morning_boiler
+            state: "on"
+        then:
+          - action: script.turn_on
+            target: { entity_id: script.boiler_timer }
+      - if:
+          - condition: state
+            entity_id: input_boolean.good_morning_open_shutters
+            state: "on"
+        then:
+          # פתיחה הדרגתית: סלון ומטבח, ואחרי 10 דקות חדרי השינה
+          - action: cover.set_cover_position
+            target: { entity_id: [cover.living_room_shutter, cover.kitchen_shutter] }
+            data: { position: "{{ states('input_number.good_morning_shutter_position') | int(70) }}" }
+          - delay: { minutes: 10 }
+          - action: cover.set_cover_position
+            target: { entity_id: [cover.parents_shutter, cover.bedroom_shutter] }
+            data: { position: "{{ states('input_number.good_morning_shutter_position') | int(70) }}" }
+
+  leave_home:
+    alias: "יציאה מהבית"
+    icon: mdi:home-export-outline
+    mode: single
+    sequence:
+      - if:
+          - condition: state
+            entity_id: input_boolean.away_lights_off
+            state: "on"
+        then:
+          - action: light.turn_off
+            target: { entity_id: group.all_lights }
+      - if:
+          - condition: state
+            entity_id: input_boolean.away_ac_off
+            state: "on"
+        then:
+          - action: climate.turn_off
+            target: { entity_id: group.all_ac }
+      - if:
+          - condition: state
+            entity_id: input_boolean.away_boiler_off
+            state: "on"
+        then:
+          - action: switch.turn_off
+            target: { entity_id: [switch.boiler, group.all_heaters] }
+      - if:
+          - condition: state
+            entity_id: input_boolean.away_close_shutters
+            state: "on"
+        then:
+          - action: cover.close_cover
+            target: { entity_id: group.all_shutters }
+
+  arrive_home:
+    alias: "הגעה הביתה"
+    icon: mdi:home-import-outline
+    mode: single
+    sequence:
+      - if:
+          - condition: state
+            entity_id: sun.sun
+            state: below_horizon
+        then:
+          - if:
+              - condition: state
+                entity_id: input_boolean.arrive_lights
+                state: "on"
+            then:
+              - action: light.turn_on
+                target: { entity_id: [light.hallway, light.living_room] }
+        else:
+          - if:
+              - condition: state
+                entity_id: input_boolean.arrive_open_shutter
+                state: "on"
+            then:
+              - action: cover.open_cover
+                target: { entity_id: cover.living_room_shutter }
+      - if:
+          - condition: state
+            entity_id: input_boolean.arrive_ac_on
+            state: "on"
+        then:
+          - action: climate.set_hvac_mode
+            target: { entity_id: climate.ac_central }
+            data: { hvac_mode: cool }
+
+automation:
+  - id: leave_home
+    alias: "Presence - Everyone Left"
+    description: "כולם יצאו (לפי מיקום הטלפונים)"
+    mode: single
+    triggers:
+      - trigger: numeric_state
+        entity_id: zone.home
+        below: 1
+        for: { minutes: "{{ states('input_number.away_delay_minutes') | int(3) }}" }
+    conditions:
+      - condition: state
+        entity_id: input_boolean.shabbat_mode
+        state: "off"
+    actions:
+      - action: script.leave_home
+
+  - id: arrive_home
+    alias: "Presence - First Arrival"
+    description: "הראשון הגיע הביתה"
+    mode: single
+    triggers:
+      - trigger: numeric_state
+        entity_id: zone.home
+        above: 0
+    conditions:
+      - condition: state
+        entity_id: input_boolean.shabbat_mode
+        state: "off"
+    actions:
+      - action: script.arrive_home
+
+  - id: good_night_auto
+    alias: "Routine - Good Night"
+    description: "לילה טוב בשעה קבועה"
+    mode: single
+    triggers:
+      - trigger: time
+        at: input_datetime.good_night_time
+    conditions:
+      - condition: state
+        entity_id: input_boolean.good_night_auto
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.shabbat_mode
+        state: "off"
+    actions:
+      - action: script.good_night
+
+  - id: good_morning_auto
+    alias: "Routine - Good Morning"
+    description: "בוקר טוב – א'-ה' (ושישי אם סומן)"
+    mode: single
+    triggers:
+      - trigger: time
+        at: input_datetime.good_morning_time
+    conditions:
+      - condition: state
+        entity_id: input_boolean.good_morning_auto
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.shabbat_mode
+        state: "off"
+      - condition: or
+        conditions:
+          - condition: time
+            weekday: [sun, mon, tue, wed, thu]
+          - condition: and
+            conditions:
+              - condition: time
+                weekday: [fri]
+              - condition: state
+                entity_id: input_boolean.good_morning_friday
+                state: "on"
+    actions:
+      - action: script.good_morning
