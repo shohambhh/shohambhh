@@ -16,7 +16,7 @@
 #  | תאורה – פינת אוכל            | light.dining                                |
 #  | תאורה – פרוזדור              | light.hallway                               |
 #  | תאורה – שירותים              | light.guest_toilet                          |
-#  | תאורה – חדר שינה הורים       | light.parents_bedroom                       |
+#  | תאורה – חדר שינה הורים       | light.parents_bedroom  ← מחובר: switch.room_switch (Tuya) |
 #  | תאורה – חדר שינה             | light.bedroom                               |
 #  | תאורה – שירותים ראשי         | light.main_bathroom                         |
 #  | תאורה – שירותים יחידת הורים  | light.parents_bathroom                      |
@@ -155,11 +155,13 @@ template:
         state: "{{ is_state('input_boolean.demo_light_guest_toilet', 'on') }}"
         turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_guest_toilet } }
         turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_guest_toilet } }
+      # אמיתי: מתג Smart Life (Tuya, WB-Smart Switch1) – switch.room_switch
       - name: "Parents Bedroom"
         unique_id: demo_light_parents_bedroom
-        state: "{{ is_state('input_boolean.demo_light_parents_bedroom', 'on') }}"
-        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_parents_bedroom } }
-        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_parents_bedroom } }
+        state: "{{ is_state('switch.room_switch', 'on') }}"
+        availability: "{{ has_value('switch.room_switch') }}"
+        turn_on:  { action: switch.turn_on,  target: { entity_id: switch.room_switch } }
+        turn_off: { action: switch.turn_off, target: { entity_id: switch.room_switch } }
       - name: "Bedroom"
         unique_id: demo_light_bedroom
         state: "{{ is_state('input_boolean.demo_light_bedroom', 'on') }}"
