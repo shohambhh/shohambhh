@@ -39,22 +39,28 @@
 6. **טאבלט**: הכול במסך אחד בלי גלילה, לטאבלט הקיר.
 
 ## התקנה
+✅ **הותקן על ה-Raspberry Pi.** כך עושים את זה שוב (למשל במעבר למיני PC):
 
-1. **HACS** → מתקינים את:
-   - **card-mod**: זכוכית ואנימציות.
-   - **Kiosk Mode**: מסך מלא בטאבלט.
-   - **Dreame Vacuum**: השואב.
-   - **SmartIR**: מזגנים דרך Broadlink.
-   - **Tuya Local**: מד האנרגיה והדוד.
-2. מעתיקים לתיקיית `config`: `packages/`, `themes/`, `dashboards/`, `automations.yaml`, `scripts.yaml`, ומוסיפים את `configuration.yaml`.
-3. **אינטגרציות**:
+1. **תוספים:** מתקינים את **Terminal** ← פותחים אותו ומורידים את הקבצים:
+   ```
+   cd /tmp && rm -rf shohambhh && git clone -b claude/modest-hypatia-v277f1 https://github.com/shohambhh/shohambhh.git
+   cp -r shohambhh/homeassistant/packages shohambhh/homeassistant/themes shohambhh/homeassistant/dashboards /config/
+   ```
+   כשהמאגר פרטי צריך להתחבר ל-GitHub, או להעלות את הקבצים ידנית.
+2. **`configuration.yaml`:** מוסיפים את החלקים מהקובץ כאן לקובץ הקיים. מגבים קודם את הקובץ המקורי.
+   **לא מוסיפים `http:`**: הגדרות הרשת נשמרות בממשק.
+3. **Marketplace** (החנות המובנית שהחליפה את HACS): **card-mod** ו-**Kiosk Mode**.
+   הקבצים נטענים מ-`/local/community/`.
+   כשהמכשירים יגיעו: **Dreame Vacuum** ו-**SmartIR**. **Tuya Local** מתקינים ידנית, כי הוא לא נמצא ב-Marketplace.
+4. **אינטגרציות:**
    - Jewish Calendar (עברית, ישראל).
    - Local Calendar בשם `Family`.
-   - Met.no (מזג אוויר).
-4. מפעילים מחדש. ערכי ברירת המחדל נטענים אוטומטית פעם אחת.
-5. **פרופיל**: שפה עברית, ערכת נושא **Glass Home**.
-6. **טאבלט**: באפליקציית HA Companion פותחים את `/dashboard-home/tablet?kiosk`.
-7. **לוח האנרגיה**:
+   - Met.no: `weather.forecast_home`.
+5. **בדיקת תצורה** ← הפעלה מחדש. ערכי ברירת המחדל נטענים אוטומטית פעם אחת.
+6. **פרופיל:** עברית. ערכת הנושא **Glass Home** מוגדרת כברירת מחדל.
+7. **אבטחה:** הגדרות ← מערכת ← רשת ← **חסימת IP אחרי 5 ניסיונות כושלים**. ראו גם [`SECURITY.md`](SECURITY.md).
+8. **טאבלט:** באפליקציית HA Companion פותחים את `/dashboard-home/tablet?kiosk`.
+9. **לוח האנרגיה:**
    - צריכה: `sensor.grid_energy_import`.
    - החזרה לרשת: `sensor.grid_energy_export`.
    - מחיר: `input_number.electricity_rate`.
@@ -75,6 +81,7 @@
 - [ ] **התראות לטלפון**: אחרי התקנת Companion, לכתוב את שם השירות ב-`phone_services` בקובץ `packages/house.yaml`.
 - [ ] **מספרי חדרים לשואב**: לעדכן את `room_segments` בקובץ `packages/vacuum.yaml`.
 - [ ] **אוטומציות שבת**: הן ברירות מחדל לעריכה. הפרטים הסופיים עוד לא נקבעו.
+- [ ] **חסימת IP**: בהגדרות ← מערכת ← רשת, לקבוע 5 (כרגע -1).
 - [ ] **תעריף החשמל**: לעדכן ב-1.1 וב-1.7 בכל שנה (כרגע 0.6352 ₪ לקוט"ש כולל מע"מ, מ-1.7.2026).
 
 ## מבנה

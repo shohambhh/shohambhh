@@ -10,17 +10,17 @@ homeassistant:
   # כל נושא בקובץ משלו בתיקיית packages
   packages: !include_dir_named packages
 
-# ---------- אבטחה: חסימת IP אחרי ניסיונות התחברות כושלים ----------
-http:
-  ip_ban_enabled: true
-  login_attempts_threshold: 5
+# ---------- אבטחה ----------
+# הגדרות הרשת (פורט, חסימת IP אחרי ניסיונות כושלים) נשמרות בממשק:
+#   הגדרות > מערכת > רשת. לא להוסיף כאן "http:" – זה עלול להחזיר את HA לפורט 8123.
+#   חובה: "חסימת IP אחרי ניסיונות כושלים" = 5 (ברירת המחדל -1 = ללא חסימה).
 
 frontend:
   themes: !include_dir_merge_named themes
-  # תוספים מ-HACS שחייבים להיטען בכל דף (גם בדשבורד במצב YAML)
+  # תוספים מה-Marketplace שחייבים להיטען בכל דף (גם בדשבורד במצב YAML)
   extra_module_url:
-    - /hacsfiles/lovelace-card-mod/card-mod.js   # זכוכית + אנימציות
-    - /hacsfiles/kiosk-mode/kiosk-mode.js        # מסך מלא בטאבלט
+    - /local/community/lovelace-card-mod/card-mod.js   # זכוכית + אנימציות
+    - /local/community/kiosk-mode/kiosk-mode.js        # מסך מלא בטאבלט
 
 lovelace:
   dashboards:
