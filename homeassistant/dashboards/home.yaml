@@ -139,6 +139,8 @@ views:
             initial_view: listWeek
             entities:
               - calendar.family
+              # תאריך עברי לכל יום (Jewish Calendar > אפשרויות > אירועים יומיים: רק "תאריך")
+              - calendar.jewish_calendar_daily_events
       - type: grid
         cards:
           - type: heading
