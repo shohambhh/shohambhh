@@ -140,11 +140,31 @@ views:
             icon: mdi:calendar-account
           - type: calendar
             initial_view: dayGridMonth
-            grid_options: { columns: full, rows: 10 }
+            grid_options: { columns: full, rows: 8 }
             entities:
               - calendar.family
               # תאריך עברי לכל יום (Jewish Calendar > אפשרויות > אירועים יומיים: רק "תאריך")
               - calendar.jewish_calendar_daily_events
+            # התאריך העברי מוצג כטקסט אפור קטן מתחת למספר היום, לא כפס של אירוע.
+            # HA צובע את היומן העברי ב-#f4bd4a (יומן שני בכרטיס) – לפי זה מזהים אותו.
+            card_mod:
+              style:
+                ha-full-calendar $: |
+                  .ha-fc-row-event[style*="#f4bd4a"] {
+                    --fc-event-color: transparent !important;
+                    --fc-event-contrast-color: var(--secondary-text-color) !important;
+                    background: none !important;
+                    border-color: transparent !important;
+                    box-shadow: none !important;
+                  }
+                  .ha-fc-row-event[style*="#f4bd4a"] * {
+                    background: none !important;
+                    color: var(--secondary-text-color) !important;
+                    font-size: 11px !important;
+                    font-weight: 500 !important;
+                    justify-content: center;
+                    text-align: center;
+                  }
       - type: grid
         cards:
           - type: heading
