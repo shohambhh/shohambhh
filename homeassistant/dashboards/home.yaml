@@ -131,12 +131,14 @@ views:
             show_forecast: true
             forecast_type: daily
       - type: grid
+        column_span: 2          # יומן רחב – כדי שהתאריך העברי ייכנס בכל משבצת
         cards:
           - type: heading
             heading: יומן משפחתי
             icon: mdi:calendar-account
           - type: calendar
-            initial_view: listWeek
+            initial_view: dayGridMonth
+            grid_options: { columns: full, rows: 10 }
             entities:
               - calendar.family
               # תאריך עברי לכל יום (Jewish Calendar > אפשרויות > אירועים יומיים: רק "תאריך")
