@@ -43,6 +43,9 @@ template:
         icon: mdi:candle
         state: "{{ states('sensor.jewish_calendar_upcoming_candle_lighting') }}"
         availability: "{{ has_value('sensor.jewish_calendar_upcoming_candle_lighting') }}"
+        attributes:
+          # השעה בלבד (למשל 16:21) – מוצג בדשבורד במקום "בעוד X שעות"
+          time: "{{ (states('sensor.jewish_calendar_upcoming_candle_lighting') | as_datetime | as_local).strftime('%H:%M') if has_value('sensor.jewish_calendar_upcoming_candle_lighting') else '' }}"
 
       - name: "Havdalah"
         unique_id: havdalah_display
@@ -50,6 +53,9 @@ template:
         icon: mdi:weather-night
         state: "{{ states('sensor.jewish_calendar_upcoming_havdalah') }}"
         availability: "{{ has_value('sensor.jewish_calendar_upcoming_havdalah') }}"
+        attributes:
+          # השעה בלבד (למשל 16:21) – מוצג בדשבורד במקום "בעוד X שעות"
+          time: "{{ (states('sensor.jewish_calendar_upcoming_havdalah') | as_datetime | as_local).strftime('%H:%M') if has_value('sensor.jewish_calendar_upcoming_havdalah') else '' }}"
 
       - name: "Sunset"
         unique_id: sunset_display

@@ -113,11 +113,13 @@ views:
             entity: sensor.candle_lighting
             name: הדלקת נרות
             icon: mdi:candle
+            state_content: time
             grid_options: { columns: 6 }
           - type: tile
             entity: sensor.havdalah
             name: הבדלה
             icon: mdi:glass-wine
+            state_content: time
             grid_options: { columns: 6 }
       - type: grid
         cards:
@@ -794,11 +796,13 @@ views:
             entity: sensor.candle_lighting
             name: הדלקת נרות
             icon: mdi:candle
+            state_content: time
             grid_options: { columns: 6 }
           - type: tile
             entity: sensor.havdalah
             name: הבדלה
             icon: mdi:glass-wine
+            state_content: time
             grid_options: { columns: 6 }
           - type: tile
             entity: sensor.sunset
@@ -1036,11 +1040,13 @@ views:
             entity: sensor.candle_lighting
             name: הדלקת נרות
             icon: mdi:candle
+            state_content: time
             grid_options: { columns: 6 }
           - type: tile
             entity: sensor.havdalah
             name: הבדלה
             icon: mdi:glass-wine
+            state_content: time
             grid_options: { columns: 6 }
           - type: weather-forecast
             entity: weather.forecast_home
