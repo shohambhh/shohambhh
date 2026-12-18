@@ -50,6 +50,11 @@ input_number:
     mode: box
     unit_of_measurement: "A"
 
+input_boolean:
+  energy_settings_unlocked:
+    name: "הגדרות חשמל פתוחות"
+    icon: mdi:lock-open-variant
+
 utility_meter:
   energy_today:
     name: "Energy Today"
@@ -81,6 +86,31 @@ template:
           {{ (states('sensor.energy_bill_period') | float(0)
               * states('input_number.electricity_rate') | float(0)
               + states('input_number.electricity_fixed_bill') | float(0)) | round(2) }}
+
+  # ---- נעילת הגדרות החשמל (כיול / ספים / תעריף) בקוד ----
+  #  הקוד עצמו נמצא רק ב-/config/secrets.yaml על ה-Pi (energy_settings_pin) – לא ב-GitHub.
+  - lock:
+      - name: "Energy Settings"
+        unique_id: energy_settings_lock
+        default_entity_id: lock.energy_settings
+        icon: mdi:shield-lock
+        state: "{{ 'unlocked' if is_state('input_boolean.energy_settings_unlocked', 'on') else 'locked' }}"
+        code_format: "{{ '^\\d{4}$' }}"
+        lock:
+          - action: input_boolean.turn_off
+            target: { entity_id: input_boolean.energy_settings_unlocked }
+        unlock:
+          - variables:
+              pin: !secret energy_settings_pin
+          - if:
+              - condition: template
+                value_template: "{{ (code | string) == (pin | string) }}"
+            then:
+              - action: input_boolean.turn_on
+                target: { entity_id: input_boolean.energy_settings_unlocked }
+            else:
+              - stop: "קוד שגוי"
+                error: true
 
   - binary_sensor:
       - name: "Grid Voltage High"
@@ -121,6 +151,19 @@ template:
           {{ (i | max) - (i | min) > states('input_number.grid_imbalance_amps') | float(16) }}
 
 automation:
+  # הגדרות החשמל ננעלות שוב לבד אחרי 5 דקות
+  - id: energy_settings_autolock
+    alias: "Energy - Settings Auto Lock"
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.energy_settings_unlocked
+        to: "on"
+        for: { minutes: 5 }
+    actions:
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.energy_settings_unlocked }
+
   - id: grid_alert
     alias: "Grid - Alert"
     description: "התראה לטלפון: מתח גבוה/נמוך, נפילת פאזה, חוסר איזון"

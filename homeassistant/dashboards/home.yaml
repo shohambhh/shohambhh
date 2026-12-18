@@ -928,16 +928,41 @@ views:
             name: חוסר איזון
             grid_options: { columns: 6 }
             card_mod: *anim_alert
-          - type: entities
-            title: ספי התראה
-            show_header_toggle: false
-            entities:
-              - entity: input_number.grid_voltage_high
-                name: מתח גבוה מעל
-              - entity: input_number.grid_voltage_low
-                name: מתח נמוך מתחת
-              - entity: input_number.grid_imbalance_amps
-                name: הפרש זרמים מעל
+          # ---- הגדרות המכשיר (כיול, ספים, תעריף) – נעול בקוד, נפתח ל-5 דקות ----
+          - type: tile
+            entity: lock.energy_settings
+            name: הגדרות מד החשמל
+            icon: mdi:shield-lock
+            state_content: state
+            tap_action: { action: toggle }      # מבקש קוד לפתיחה
+            grid_options: { columns: 12 }
+          - type: conditional
+            conditions:
+              - { condition: state, entity: input_boolean.energy_settings_unlocked, state: "on" }
+            card:
+              type: entities
+              title: הגדרות (ננעל שוב אחרי 5 דקות)
+              show_header_toggle: false
+              entities:
+                - type: section
+                  label: כיול וספי התראה
+                - entity: input_number.grid_voltage_high
+                  name: מתח גבוה מעל
+                - entity: input_number.grid_voltage_low
+                  name: מתח נמוך מתחת
+                - entity: input_number.grid_imbalance_amps
+                  name: הפרש זרמים מעל
+                # כיול המד עצמו (מקדמי מתח/זרם/הספק) – יתווסף כאן אחרי חיבור ה-EARU
+                - type: section
+                  label: תעריף חברת החשמל
+                - entity: input_number.electricity_rate
+                  name: מחיר לקוט"ש (כולל מע"מ)
+                - entity: input_number.electricity_fixed_bill
+                  name: תשלומים קבועים לחשבון (חודשיים)
+                - type: section
+                  label: הדגמה (עד חיבור המד)
+                - entity: input_number.demo_grid_power
+                  name: הספק מדומה
       - type: grid
         cards:
           - type: heading
@@ -1037,11 +1062,6 @@ views:
             entity: sensor.cost_today
             name: עלות היום
             grid_options: { columns: 6 }
-          - type: markdown
-            content: >
-              **איך מחושב?** צריכה מתחילת התקופה (חודשיים) × מחיר + תשלומים קבועים<br>
-              {{ states('sensor.energy_bill_period') | float(0) | round(1) }} קוט"ש × {{ states('input_number.electricity_rate') }} ₪
-              + {{ states('input_number.electricity_fixed_bill') }} ₪ = **{{ states('sensor.bill_period_so_far') }} ₪**
           - type: statistics-graph
             title: צריכה יומית – 14 ימים
             entities:
@@ -1051,16 +1071,6 @@ views:
             period: day
             days_to_show: 14
             grid_options: { columns: 12, rows: 6 }
-          - type: entities
-            title: תעריף (חברת החשמל)
-            show_header_toggle: false
-            entities:
-              - entity: input_number.electricity_rate
-                name: מחיר לקוט"ש (כולל מע"מ)
-              - entity: input_number.electricity_fixed_bill
-                name: תשלומים קבועים לחשבון (חודשיים)
-              - entity: input_number.demo_grid_power
-                name: "דמו: הספק מדומה (עד חיבור המד)"
   - title: שבת
     path: shabbat
     icon: mdi:candle
