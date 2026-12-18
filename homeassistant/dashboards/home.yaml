@@ -67,6 +67,16 @@ x-animations:
       ha-card { box-shadow: 0 0 0 1px rgba(79,163,199,.35), 0 10px 32px rgba(79,163,199,.22) !important; }
       {% endif %}
       @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+  ac_power: &ac_power
+    style: |
+      ha-card { display: flex; align-items: center; justify-content: center; }
+      ha-state-icon { --mdc-icon-size: 26px; }
+      {% if not is_state(config.entity, 'off') %}
+      ha-card { background: rgba(95, 163, 115, .30) !important; box-shadow: 0 0 0 1px rgba(95,163,115,.55), 0 8px 24px rgba(95,163,115,.25) !important; }
+      ha-state-icon { color: #3F9A5C !important; }
+      {% else %}
+      ha-state-icon { color: var(--secondary-text-color) !important; }
+      {% endif %}
   heat: &anim_heat
     style: |
       {% if is_state(config.entity, 'on') %}
@@ -357,8 +367,18 @@ views:
             state_content: [state, temperature, fan_mode]
             tap_action: { action: more-info }       # פותח את כל האפשרויות
             icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
-            grid_options: { columns: 12 }
+            grid_options: { columns: 9 }
             card_mod: *anim_climate_compact
+          # כפתור הדלקה/כיבוי מהיר – בלי להיכנס לתפריט
+          - type: button
+            entity: climate.ac_central
+            name: הפעלה
+            show_name: false
+            icon: mdi:power
+            tap_action: { action: toggle }
+            hold_action: { action: more-info }
+            grid_options: { columns: 3, rows: 1 }
+            card_mod: *ac_power
           - type: tile
             entity: cover.living_room_shutter
             name: תריס סלון
@@ -467,8 +487,18 @@ views:
             state_content: [state, temperature, fan_mode]
             tap_action: { action: more-info }       # פותח את כל האפשרויות
             icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
-            grid_options: { columns: 12 }
+            grid_options: { columns: 9 }
             card_mod: *anim_climate_compact
+          # כפתור הדלקה/כיבוי מהיר – בלי להיכנס לתפריט
+          - type: button
+            entity: climate.ac_parents
+            name: הפעלה
+            show_name: false
+            icon: mdi:power
+            tap_action: { action: toggle }
+            hold_action: { action: more-info }
+            grid_options: { columns: 3, rows: 1 }
+            card_mod: *ac_power
           - type: tile
             entity: cover.parents_shutter
             name: תריס חדר הורים
@@ -504,8 +534,18 @@ views:
             state_content: [state, temperature, fan_mode]
             tap_action: { action: more-info }       # פותח את כל האפשרויות
             icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
-            grid_options: { columns: 12 }
+            grid_options: { columns: 9 }
             card_mod: *anim_climate_compact
+          # כפתור הדלקה/כיבוי מהיר – בלי להיכנס לתפריט
+          - type: button
+            entity: climate.ac_bedroom
+            name: הפעלה
+            show_name: false
+            icon: mdi:power
+            tap_action: { action: toggle }
+            hold_action: { action: more-info }
+            grid_options: { columns: 3, rows: 1 }
+            card_mod: *ac_power
           - type: tile
             entity: cover.bedroom_shutter
             name: תריס
@@ -541,8 +581,18 @@ views:
             state_content: [state, temperature, fan_mode]
             tap_action: { action: more-info }       # פותח את כל האפשרויות
             icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
-            grid_options: { columns: 12 }
+            grid_options: { columns: 9 }
             card_mod: *anim_climate_compact
+          # כפתור הדלקה/כיבוי מהיר – בלי להיכנס לתפריט
+          - type: button
+            entity: climate.ac_mamad
+            name: הפעלה
+            show_name: false
+            icon: mdi:power
+            tap_action: { action: toggle }
+            hold_action: { action: more-info }
+            grid_options: { columns: 3, rows: 1 }
+            card_mod: *ac_power
           - type: heading
             heading: חוץ
             icon: mdi:tree
@@ -582,7 +632,7 @@ views:
             # אם הן חסרות: להחליף ל-docked.svg / cleaning.svg / idle.svg (ציורים כלליים שבמאגר).
             image: /local/dreame/x50_idle.svg?v=3
             state_image:
-              docked: /local/dreame/x50_docked.svg?v=3
+              docked: /local/dreame/x50_docked.svg?v=4
               cleaning: /local/dreame/x50_cleaning.svg?v=3
               returning: /local/dreame/x50_cleaning.svg?v=3
               paused: /local/dreame/x50_idle.svg?v=3
