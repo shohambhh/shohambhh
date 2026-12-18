@@ -637,14 +637,14 @@ views:
             show_state: false
             # תמונות ה-X50 האמיתיות (x50_*.svg) נמצאות רק על ה-Pi – לא ב-GitHub (תמונות של Dreame).
             # אם הן חסרות: להחליף ל-docked.svg / cleaning.svg / idle.svg (ציורים כלליים שבמאגר).
-            image: /local/dreame/x50_idle.svg?v=3
+            image: /local/dreame/x50_idle.svg?v=5
             state_image:
-              docked: /local/dreame/x50_docked.svg?v=4
-              cleaning: /local/dreame/x50_cleaning.svg?v=3
-              returning: /local/dreame/x50_cleaning.svg?v=3
-              paused: /local/dreame/x50_idle.svg?v=3
-              idle: /local/dreame/x50_idle.svg?v=3
-              error: /local/dreame/x50_idle.svg?v=3
+              docked: /local/dreame/x50_docked.svg?v=5
+              cleaning: /local/dreame/x50_cleaning.svg?v=5
+              returning: /local/dreame/x50_cleaning.svg?v=5
+              paused: /local/dreame/x50_idle.svg?v=5
+              idle: /local/dreame/x50_idle.svg?v=5
+              error: /local/dreame/x50_idle.svg?v=5
             tap_action: { action: more-info }
             grid_options: { columns: 12, rows: 6 }
             card_mod:
