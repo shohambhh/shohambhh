@@ -1,0 +1,139 @@
+# ============================================================
+#  ערכת נושא "Midnight Bento" – עוצב עם UI/UX Pro Max
+#  סגנון: Bento Grid (כרטיסים מודולריים) + זכוכית עדינה, Dark-first
+#  צבעים: Slate כהה, ירוק = פעיל/דולק, ענבר = תאורה, אדום = התראה
+#  פונט: Heebo (תומך עברית; Plus Jakarta Sans שהומלץ לא תומך עברית)
+#  נגישות: ניגודיות טקסט ≥4.5:1, מסגרת פוקוס גלויה, כבוד ל-reduced-motion
+#  החזרה לעיצוב הקודם: פרופיל > ערכת נושא > Glass Home
+# ============================================================
+Midnight Bento:
+  primary-font-family: "Heebo, Rubik, 'Segoe UI', system-ui, sans-serif"
+  ha-card-border-radius: "20px"
+  ha-card-border-width: "1px"
+  ha-tile-icon-border-radius: "14px"
+  ha-badge-border-radius: "14px"
+
+  card-mod-theme: Midnight Bento
+  card-mod-root: |
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap');
+  card-mod-view: |
+    hui-sections-view, hui-masonry-view { --ha-section-gap: 14px; }
+  card-mod-card: |
+    ha-card {
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      transition: transform .18s ease-out, box-shadow .18s ease-out, border-color .18s ease-out;
+    }
+    ha-card:hover { border-color: var(--bento-border-hover); box-shadow: var(--bento-shadow-hover); }
+    ha-card:active { transform: scale(.98); }
+    ha-card:focus-visible, ha-card :focus-visible { outline: 2px solid var(--bento-ring); outline-offset: 2px; }
+    .title, .name { font-weight: 600; letter-spacing: -.01em; }
+    @media (prefers-reduced-motion: reduce) { ha-card { transition: none !important; } ha-card:active { transform: none; } }
+  card-mod-badge: |
+    .badge { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-weight: 500; }
+
+  modes:
+    dark:
+      primary-color: "#22C55E"
+      accent-color: "#38BDF8"
+      lovelace-background: >-
+        radial-gradient(900px 600px at 100% 0%, rgba(34, 197, 94, 0.10), transparent 60%),
+        radial-gradient(900px 700px at 0% 100%, rgba(56, 189, 248, 0.10), transparent 60%),
+        linear-gradient(180deg, #0B1220, #0F172A) fixed
+      primary-background-color: "#0F172A"
+      secondary-background-color: "#1B2336"
+      card-background-color: "rgba(27, 35, 54, 0.82)"
+      ha-card-background: "rgba(27, 35, 54, 0.82)"
+      ha-card-border-color: "rgba(148, 163, 184, 0.14)"
+      ha-card-box-shadow: "0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25)"
+      bento-border-hover: "rgba(148, 163, 184, 0.32)"
+      bento-shadow-hover: "0 2px 4px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.35)"
+      bento-ring: "#F8FAFC"
+      badge-background-color: "rgba(39, 47, 66, 0.85)"
+      ha-badge-border-color: "rgba(148, 163, 184, 0.16)"
+
+      primary-text-color: "#F8FAFC"
+      secondary-text-color: "#94A3B8"
+      disabled-text-color: "#64748B"
+      divider-color: "rgba(148, 163, 184, 0.12)"
+
+      app-header-background-color: "rgba(15, 23, 42, 0.75)"
+      app-header-text-color: "#F8FAFC"
+      sidebar-background-color: "#0B1220"
+      sidebar-icon-color: "#94A3B8"
+      sidebar-selected-icon-color: "#22C55E"
+      sidebar-selected-text-color: "#22C55E"
+
+      state-icon-color: "#94A3B8"
+      state-active-color: "#22C55E"
+      state-light-on-color: "#FBBF24"
+      state-switch-on-color: "#22C55E"
+      state-input_boolean-on-color: "#22C55E"
+      state-cover-open-color: "#38BDF8"
+      state-climate-cool-color: "#38BDF8"
+      state-climate-heat-color: "#F97316"
+      state-climate-dry-color: "#A78BFA"
+      state-vacuum-cleaning-color: "#22C55E"
+      state-media_player-on-color: "#A78BFA"
+
+      switch-checked-color: "#22C55E"
+      switch-checked-button-color: "#F8FAFC"
+      switch-checked-track-color: "#15803D"
+      slider-color: "#22C55E"
+
+      success-color: "#22C55E"
+      warning-color: "#F59E0B"
+      error-color: "#EF4444"
+      info-color: "#38BDF8"
+
+    light:
+      primary-color: "#16A34A"
+      accent-color: "#0284C7"
+      lovelace-background: >-
+        radial-gradient(900px 600px at 100% 0%, rgba(34, 197, 94, 0.10), transparent 60%),
+        radial-gradient(900px 700px at 0% 100%, rgba(56, 189, 248, 0.12), transparent 60%),
+        linear-gradient(180deg, #F8FAFC, #EEF2F7) fixed
+      primary-background-color: "#F1F5F9"
+      secondary-background-color: "#FFFFFF"
+      card-background-color: "rgba(255, 255, 255, 0.85)"
+      ha-card-background: "rgba(255, 255, 255, 0.85)"
+      ha-card-border-color: "rgba(15, 23, 42, 0.08)"
+      ha-card-box-shadow: "0 1px 2px rgba(15,23,42,.05), 0 6px 20px rgba(15,23,42,.06)"
+      bento-border-hover: "rgba(15, 23, 42, 0.18)"
+      bento-shadow-hover: "0 2px 4px rgba(15,23,42,.08), 0 10px 28px rgba(15,23,42,.10)"
+      bento-ring: "#0F172A"
+      badge-background-color: "rgba(255, 255, 255, 0.9)"
+      ha-badge-border-color: "rgba(15, 23, 42, 0.08)"
+
+      primary-text-color: "#0F172A"
+      secondary-text-color: "#475569"
+      disabled-text-color: "#94A3B8"
+      divider-color: "rgba(15, 23, 42, 0.08)"
+
+      app-header-background-color: "rgba(248, 250, 252, 0.8)"
+      app-header-text-color: "#0F172A"
+      sidebar-background-color: "#F8FAFC"
+      sidebar-selected-icon-color: "#16A34A"
+      sidebar-selected-text-color: "#16A34A"
+
+      state-icon-color: "#64748B"
+      state-active-color: "#16A34A"
+      state-light-on-color: "#F59E0B"
+      state-switch-on-color: "#16A34A"
+      state-input_boolean-on-color: "#16A34A"
+      state-cover-open-color: "#0284C7"
+      state-climate-cool-color: "#0284C7"
+      state-climate-heat-color: "#EA580C"
+      state-climate-dry-color: "#7C3AED"
+      state-vacuum-cleaning-color: "#16A34A"
+      state-media_player-on-color: "#7C3AED"
+
+      switch-checked-color: "#16A34A"
+      switch-checked-button-color: "#FFFFFF"
+      switch-checked-track-color: "#86EFAC"
+      slider-color: "#16A34A"
+
+      success-color: "#16A34A"
+      warning-color: "#D97706"
+      error-color: "#DC2626"
+      info-color: "#0284C7"
