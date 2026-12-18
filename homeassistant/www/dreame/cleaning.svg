@@ -29,11 +29,11 @@
       .d2 { animation: dust 1.4s ease-in infinite .45s; }
       .d3 { animation: dust 1.4s ease-in infinite .9s; }
       @keyframes drive {
-        0%   { transform: translate(-95px, 0) rotate(0deg); }
-        42%  { transform: translate(95px, 0) rotate(0deg); }
-        50%  { transform: translate(95px, 0) rotate(180deg); }
-        92%  { transform: translate(-95px, 0) rotate(180deg); }
-        100% { transform: translate(-95px, 0) rotate(360deg); }
+        0%   { transform: translate(-62px, 0) rotate(0deg); }
+        42%  { transform: translate(62px, 0) rotate(0deg); }
+        50%  { transform: translate(62px, 0) rotate(180deg); }
+        92%  { transform: translate(-62px, 0) rotate(180deg); }
+        100% { transform: translate(-62px, 0) rotate(360deg); }
       }
       @keyframes spin { to { transform: rotate(360deg); } }
       @keyframes wet  { 0%,100% { opacity: .5; } 46%,54% { opacity: .9; } }
