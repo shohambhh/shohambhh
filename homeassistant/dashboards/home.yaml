@@ -245,7 +245,7 @@ views:
             icon: mdi:calendar-account
           - type: calendar
             initial_view: dayGridMonth
-            grid_options: { columns: full, rows: 8 }
+            grid_options: { columns: full, rows: 10 }
             entities:
               - calendar.family
               # תאריך עברי לכל יום (Jewish Calendar > אפשרויות > אירועים יומיים: רק "תאריך")
@@ -257,6 +257,12 @@ views:
             card_mod:
               style:
                 ha-full-calendar $: |
+                  /* אירועים צפופים – כדי שתאריך עברי + חג (+ ראש חודש) ייכנסו בכל יום */
+                  .ha-fc-row-event, .ha-fc-row-event * {
+                    padding-top: 0 !important; padding-bottom: 0 !important; min-height: 0 !important;
+                    line-height: 14px !important; font-size: 11px !important;
+                  }
+                  .ha-fc-event { margin-top: 1px !important; margin-bottom: 0 !important; }
                   .ha-fc-row-event[style*="#f4bd4a"] {
                     --fc-event-color: transparent !important;
                     --fc-event-contrast-color: var(--secondary-text-color) !important;
