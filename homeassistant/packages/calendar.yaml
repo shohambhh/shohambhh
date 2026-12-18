@@ -69,3 +69,25 @@ template:
         unique_id: shabbat_or_holiday
         icon: mdi:candle
         state: "{{ is_state('binary_sensor.jewish_calendar_issur_melacha_in_effect', 'on') }}"
+
+  # ---- "מה יש לי היום": האירועים של היום מהיומן המשפחתי, מתעדכן כל 2 דקות ----
+  - trigger:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "/2"
+    action:
+      - action: calendar.get_events
+        target:
+          entity_id: calendar.family
+        data:
+          start_date_time: "{{ today_at('00:00') }}"
+          end_date_time: "{{ today_at('00:00') + timedelta(days=1) }}"
+        response_variable: agenda
+    sensor:
+      - name: "Today Agenda"
+        unique_id: today_agenda
+        icon: mdi:calendar-today
+        state: "{{ agenda['calendar.family'].events | count }}"
+        attributes:
+          events: "{{ agenda['calendar.family'].events | sort(attribute='start') | list }}"

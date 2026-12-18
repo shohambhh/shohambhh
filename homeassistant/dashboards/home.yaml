@@ -87,11 +87,10 @@ views:
     icon: mdi:home-heart
     type: sections
     max_columns: 4
-    dense_section_placement: true
+    dense_section_placement: false   # הסדר כמו בקובץ: היום, מזג אוויר, יומן, חשמל
     badges:
       - { type: entity, entity: input_boolean.shabbat_mode, name: מצב שבת, show_name: true, tap_action: { action: toggle } }
       - { type: entity, entity: zone.home, name: בבית, show_name: true }
-      - { type: entity, entity: sensor.living_room_temperature, name: סלון, show_name: true }
       - { type: entity, entity: sensor.grid_power, name: צריכה, show_name: true }
       - { type: entity, entity: sensor.bill_month_so_far, name: חשבון החודש, show_name: true }
     sections:
@@ -121,6 +120,72 @@ views:
             icon: mdi:glass-wine
             state_content: time
             grid_options: { columns: 6 }
+          # ---- מה יש לי היום: אירועים מהיומן המשפחתי (sensor.today_agenda ב-packages/calendar.yaml) ----
+          - type: heading
+            heading: מה יש לי היום
+            heading_style: subtitle
+            icon: mdi:calendar-check-outline
+          - type: markdown
+            text_only: true
+            content: >-
+              {%- set ev = state_attr('sensor.today_agenda', 'events') or [] -%}
+              {%- if ev | count == 0 -%}
+              <ul><li class="empty"><ha-icon icon="mdi:calendar-blank-outline"></ha-icon> אין אירועים ביומן היום</li></ul>
+              {%- else -%}
+              <ul>
+              {%- for e in ev -%}
+              {%- set allday = 'T' not in (e.start | string) -%}
+              {%- if allday -%}{%- set past = false -%}{%- set live = false -%}
+              {%- else -%}
+              {%- set s = e.start | as_datetime | as_local -%}{%- set en = e.end | as_datetime | as_local -%}
+              {%- set past = en < now() -%}{%- set live = s <= now() < en -%}
+              {%- endif -%}
+              <li>{% if past %}<i>{% endif %}<b>{{ 'כל היום' if allday else s.strftime('%H:%M') }}</b><span>{{ e.summary }}{% if e.location %}<br><small>{{ e.location }}</small>{% endif %}</span>{% if live %}<mark>עכשיו</mark>{% endif %}{% if past %}</i>{% endif %}</li>
+              {%- endfor -%}
+              </ul>
+              {%- endif -%}
+            card_mod:
+              style:
+                ha-markdown $: |
+                  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+                  li, li i { display: flex; align-items: center; gap: 12px; font-style: normal; }
+                  li { min-height: 44px; padding: 8px 12px; border-radius: 16px;
+                       background: var(--ha-card-background); border: 1px solid var(--ha-card-border-color);
+                       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+                  li i { width: 100%; opacity: .5; }
+                  li b { flex: 0 0 auto; min-width: 54px; padding: 4px 8px; border-radius: 10px; text-align: center;
+                         font-variant-numeric: tabular-nums; font-size: 14px;
+                         background: rgba(224,120,74,.14); color: var(--primary-color); }
+                  li span { flex: 1; font-size: 15px; font-weight: 500; line-height: 1.35; }
+                  li small { color: var(--secondary-text-color); font-weight: 400; font-size: 12px; }
+                  li mark { flex: 0 0 auto; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 600;
+                            background: var(--primary-color); color: #fff; }
+                  li.empty { color: var(--secondary-text-color); justify-content: center; font-size: 14px; }
+                  li.empty ha-icon { --mdc-icon-size: 20px; }
+          # ---- שליטה מהירה ----
+          - type: heading
+            heading: שליטה מהירה
+            icon: mdi:gesture-tap-button
+          - type: button
+            name: בוקר טוב
+            icon: mdi:weather-sunny
+            tap_action: { action: perform-action, perform_action: script.good_morning }
+            grid_options: { columns: 6, rows: 2 }
+          - type: button
+            name: לילה טוב
+            icon: mdi:weather-night
+            tap_action: { action: perform-action, perform_action: script.good_night }
+            grid_options: { columns: 6, rows: 2 }
+          - type: button
+            name: יוצאים
+            icon: mdi:home-export-outline
+            tap_action: { action: perform-action, perform_action: script.leave_home }
+            grid_options: { columns: 6, rows: 2 }
+          - type: button
+            name: הגענו
+            icon: mdi:home-import-outline
+            tap_action: { action: perform-action, perform_action: script.arrive_home }
+            grid_options: { columns: 6, rows: 2 }
       - type: grid
         cards:
           - type: heading
@@ -165,46 +230,6 @@ views:
                     justify-content: center;
                     text-align: center;
                   }
-      - type: grid
-        cards:
-          - type: heading
-            heading: שליטה מהירה
-            icon: mdi:gesture-tap-button
-          - type: tile
-            entity: group.all_lights
-            name: כל האורות
-            icon: mdi:lightbulb-group
-            tap_action: { action: toggle }
-            grid_options: { columns: 12 }
-            card_mod: *anim_light
-          - type: tile
-            entity: group.all_shutters
-            name: כל התריסים
-            icon: mdi:window-shutter-settings
-            features_position: bottom
-            features:
-              - type: cover-open-close
-            grid_options: { columns: 12 }
-          - type: button
-            name: בוקר טוב
-            icon: mdi:weather-sunny
-            tap_action: { action: perform-action, perform_action: script.good_morning }
-            grid_options: { columns: 3, rows: 2 }
-          - type: button
-            name: לילה טוב
-            icon: mdi:weather-night
-            tap_action: { action: perform-action, perform_action: script.good_night }
-            grid_options: { columns: 3, rows: 2 }
-          - type: button
-            name: יוצאים
-            icon: mdi:home-export-outline
-            tap_action: { action: perform-action, perform_action: script.leave_home }
-            grid_options: { columns: 3, rows: 2 }
-          - type: button
-            name: הגענו
-            icon: mdi:home-import-outline
-            tap_action: { action: perform-action, perform_action: script.arrive_home }
-            grid_options: { columns: 3, rows: 2 }
       - type: grid
         cards:
           - type: heading
@@ -253,38 +278,7 @@ views:
             name: צפי לסוף החודש
             icon: mdi:crystal-ball
             grid_options: { columns: 12 }
-      - type: grid
-        cards:
-          - type: heading
-            heading: דוד ותנורים
-            icon: mdi:water-boiler
-          - type: tile
-            entity: switch.boiler
-            name: דוד
-            icon: mdi:water-boiler
-            tap_action: { action: toggle }
-            grid_options: { columns: 6 }
-            card_mod: *anim_heat
-          - type: tile
-            entity: script.boiler_timer
-            name: דוד לזמן קצוב
-            icon: mdi:timer-play-outline
-            tap_action: { action: perform-action, perform_action: script.turn_on, target: { entity_id: script.boiler_timer } }
-            grid_options: { columns: 6 }
-          - type: tile
-            entity: switch.heater_main_bathroom
-            name: תנור שירותים
-            icon: mdi:radiator
-            tap_action: { action: toggle }
-            grid_options: { columns: 6 }
-            card_mod: *anim_heat
-          - type: tile
-            entity: switch.heater_parents_bathroom
-            name: תנור יחידת הורים
-            icon: mdi:radiator
-            tap_action: { action: toggle }
-            grid_options: { columns: 6 }
-            card_mod: *anim_heat
+
   - title: חדרים
     path: rooms
     icon: mdi:floor-plan
