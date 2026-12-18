@@ -29,6 +29,17 @@ Glass Home:
       backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
     }
     .container > .content.title .heading { color: var(--primary-text-color); font-weight: 700; }
+    /* כותרות משנה (התראות, פאזה A/B/C) – תווית קטנה יותר, קריאה מעל התמונה */
+    .container > .content.subtitle {
+      flex: 0 1 auto; width: fit-content; gap: 6px;
+      padding: 3px 12px; border-radius: 14px;
+      background: var(--glass-heading-background);
+      border: 1px solid var(--ha-card-border-color);
+      box-shadow: 0 3px 10px rgba(0,0,0,.08);
+      backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+      color: var(--primary-text-color); --secondary-text-color: var(--primary-text-color);
+    }
+    .container > .content.subtitle .heading { color: var(--primary-text-color); font-weight: 600; }
     .container > .badges .badges-row {
       padding: 4px 10px; border-radius: 14px;
       background: var(--glass-heading-background);
