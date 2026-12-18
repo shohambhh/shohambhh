@@ -211,6 +211,7 @@ views:
             show_current: true
             show_forecast: true
             forecast_type: daily
+            grid_options: { columns: full }
           - type: heading
             heading: יומן משפחתי
             icon: mdi:calendar-account
