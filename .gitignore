@@ -25,3 +25,5 @@ __pycache__/
 
 # תמונה פרטית – רק על ה-Pi
 homeassistant/www/family_bg.jpg
+# תמונות מוצר של Dreame – רק על ה-Pi
+homeassistant/www/dreame/x50_*
