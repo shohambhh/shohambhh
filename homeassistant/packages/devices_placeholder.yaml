@@ -41,6 +41,8 @@
 #  | מטען טאבלט                   | switch.tablet_charger                       |
 #  | הספק תנור שירותים ראשי        | sensor.heater_main_bathroom_power           |
 #  | סוללת טאבלט (Companion App)   | sensor.tablet_battery_level                 |
+#  | טלוויזיה סלון (TCL 85C6K)      | media_player.tv_living_room + remote.tv_living_room |
+#  |   (Android TV Remote – לשנות את שני השמות לאלה אחרי החיבור)                         |
 #  | שואב Dreame                   | vacuum.dreame + sensor.dreame_battery_level |
 #  |   שיטת ניקוי                  | select.dreame_cleaning_mode                 |
 #  |   עוצמת שאיבה                 | select.dreame_suction_level                 |
@@ -72,6 +74,8 @@ input_boolean:
   demo_heater_main_bathroom: { name: "דמו – תנור שירותים ראשי" }
   demo_heater_parents_bathroom: { name: "דמו – תנור יחידת הורים" }
   demo_tablet_charger: { name: "דמו – מטען טאבלט" }
+  demo_tv_power: { name: "דמו – טלוויזיה" }
+  demo_tv_mute: { name: "דמו – השתקת טלוויזיה" }
 
 input_number:
   demo_shutter_living_room: { name: "דמו – תריס סלון", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
@@ -79,8 +83,12 @@ input_number:
   demo_shutter_bedroom: { name: "דמו – תריס חדר שינה", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
   demo_grid_power: { name: "דמו – הספק בית", min: 0, max: 15000, step: 50, unit_of_measurement: "W" }
   demo_tablet_battery: { name: "דמו – סוללת טאבלט", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
+  demo_tv_volume: { name: "דמו – ווליום טלוויזיה", min: 0, max: 1, step: 0.02 }
 
 input_select:
+  demo_tv_app:
+    name: "דמו – אפליקציה בטלוויזיה"
+    options: ["Google TV", "Televizo", "מוזיקה"]
   demo_vacuum_state:
     name: "דמו – מצב שואב"
     options: [docked, cleaning, returning, paused, idle]
@@ -466,3 +474,25 @@ sensor:
     unit_prefix: k
     round: 3
     method: left
+
+# ---------- טלוויזיה סלון (הדגמה): Universal Media Player מעל עוזרים ----------
+# אחרי חיבור ה-TCL (Android TV Remote): מוחקים את זה ונותנים לישויות האמיתיות את השמות
+# media_player.tv_living_room ו-remote.tv_living_room
+media_player:
+  - platform: universal
+    name: "TV Living Room"
+    unique_id: demo_tv_living_room
+    commands:
+      turn_on:      { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_tv_power } }
+      turn_off:     { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_tv_power } }
+      volume_up:    { action: input_number.increment, target: { entity_id: input_number.demo_tv_volume } }
+      volume_down:  { action: input_number.decrement, target: { entity_id: input_number.demo_tv_volume } }
+      volume_mute:  { action: input_boolean.toggle,   target: { entity_id: input_boolean.demo_tv_mute } }
+      volume_set:   { action: input_number.set_value, target: { entity_id: input_number.demo_tv_volume }, data: { value: "{{ volume_level }}" } }
+      select_source: { action: input_select.select_option, target: { entity_id: input_select.demo_tv_app }, data: { option: "{{ source }}" } }
+    attributes:
+      state: input_boolean.demo_tv_power
+      is_volume_muted: input_boolean.demo_tv_mute
+      volume_level: input_number.demo_tv_volume
+      source: input_select.demo_tv_app
+      source_list: input_select.demo_tv_app|options

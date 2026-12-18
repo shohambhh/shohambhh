@@ -747,6 +747,112 @@ views:
             hide_state: true
             tap_action: { action: perform-action, perform_action: script.vacuum_clean_rooms }
             grid_options: { columns: 9 }
+  - title: טלוויזיה
+    path: tv
+    icon: mdi:television
+    type: sections
+    max_columns: 3
+    dense_section_placement: false
+    # טלוויזיה סלון – TCL 85C6K. עד החיבור: טלוויזיית הדגמה (packages/tv.yaml, devices_placeholder.yaml)
+    # שלוש עמודות באותו גובה (6 שורות): טלוויזיה+ווליום | אפליקציות | שלט
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: טלוויזיה סלון
+            icon: mdi:television
+          - type: tile
+            entity: media_player.tv_living_room
+            name: TCL 85C6K
+            icon: mdi:television
+            vertical: true
+            state_content: [state, source]
+            tap_action: { action: toggle }          # לחיצה = הדלקה/כיבוי
+            hold_action: { action: more-info }
+            features_position: bottom
+            features:
+              - type: media-player-volume-slider
+            grid_options: { columns: 12, rows: 4 }
+          - type: button
+            icon: mdi:volume-minus
+            show_name: false
+            tap_action: { action: perform-action, perform_action: media_player.volume_down, target: { entity_id: media_player.tv_living_room } }
+            grid_options: { columns: 4, rows: 2 }
+          - type: button
+            icon: mdi:volume-off
+            show_name: false
+            tap_action: { action: perform-action, perform_action: script.tv_key, data: { key: VOLUME_MUTE } }
+            grid_options: { columns: 4, rows: 2 }
+          - type: button
+            icon: mdi:volume-plus
+            show_name: false
+            tap_action: { action: perform-action, perform_action: media_player.volume_up, target: { entity_id: media_player.tv_living_room } }
+            grid_options: { columns: 4, rows: 2 }
+      - type: grid
+        cards:
+          - type: heading
+            heading: אפליקציות
+            icon: mdi:apps
+          - type: button
+            icon: mdi:television-classic
+            name: Televizo
+            tap_action: { action: perform-action, perform_action: script.tv_open_app, data: { app: Televizo } }
+            grid_options: { columns: 12, rows: 3 }
+          - type: button
+            icon: mdi:music-circle
+            name: מוזיקה
+            tap_action: { action: perform-action, perform_action: script.tv_open_app, data: { app: מוזיקה } }
+            grid_options: { columns: 12, rows: 3 }
+      - type: grid
+        cards:
+          - type: heading
+            heading: שלט
+            icon: mdi:remote-tv
+          - type: button
+            icon: mdi:arrow-u-right-top
+            show_name: false
+            tap_action: { action: perform-action, perform_action: script.tv_key, data: { key: BACK } }
+            grid_options: { columns: 4, rows: 2 }
+          - type: button
+            icon: mdi:chevron-up
+            show_name: false
+            tap_action: { action: perform-action, perform_action: script.tv_key, data: { key: DPAD_UP } }
+            grid_options: { columns: 4, rows: 2 }
+          - type: button
+            icon: mdi:home
+            show_name: false
+            tap_action: { action: perform-action, perform_action: script.tv_key, data: { key: HOME } }
+            grid_options: { columns: 4, rows: 2 }
+          - type: button
+            icon: mdi:chevron-right
+            show_name: false
+            tap_action: { action: perform-action, perform_action: script.tv_key, data: { key: DPAD_RIGHT } }
+            grid_options: { columns: 4, rows: 2 }
+          - type: button
+            icon: mdi:circle-medium
+            show_name: false
+            tap_action: { action: perform-action, perform_action: script.tv_key, data: { key: DPAD_CENTER } }
+            grid_options: { columns: 4, rows: 2 }
+          - type: button
+            icon: mdi:chevron-left
+            show_name: false
+            tap_action: { action: perform-action, perform_action: script.tv_key, data: { key: DPAD_LEFT } }
+            grid_options: { columns: 4, rows: 2 }
+          - type: button
+            icon: mdi:minus-box-outline
+            show_name: false
+            tap_action: { action: perform-action, perform_action: script.tv_key, data: { key: CHANNEL_DOWN } }
+            grid_options: { columns: 4, rows: 2 }
+          - type: button
+            icon: mdi:chevron-down
+            show_name: false
+            tap_action: { action: perform-action, perform_action: script.tv_key, data: { key: DPAD_DOWN } }
+            grid_options: { columns: 4, rows: 2 }
+          - type: button
+            icon: mdi:plus-box-outline
+            show_name: false
+            tap_action: { action: perform-action, perform_action: script.tv_key, data: { key: CHANNEL_UP } }
+            grid_options: { columns: 4, rows: 2 }
   - title: חשמל
     path: energy
     icon: mdi:lightning-bolt

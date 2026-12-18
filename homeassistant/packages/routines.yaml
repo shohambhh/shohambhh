@@ -103,6 +103,10 @@ script:
     icon: mdi:home-export-outline
     mode: single
     sequence:
+      # הטלוויזיה בסלון תמיד נכבית ביציאה
+      - action: media_player.turn_off
+        target: { entity_id: media_player.tv_living_room }
+        continue_on_error: true
       - if:
           - condition: state
             entity_id: input_boolean.away_lights_off

@@ -1,0 +1,83 @@
+# ============================================================
+#  טלוויזיה סלון – TCL 85C6K (Google TV), אינטגרציית Android TV Remote
+#  החיבור (כשהטלוויזיה תותקן): הגדרות > שילובים > Android TV Remote,
+#  מאשרים את הקוד שמופיע על המסך, ומשנים שמות ל:
+#    media_player.tv_living_room   (הדלקה/כיבוי, ווליום, מה פתוח עכשיו)
+#    remote.tv_living_room         (מקשי שלט: חיצים, OK, ערוצים, מספרים)
+#  עד אז הכל עובד על טלוויזיית הדגמה (devices_placeholder.yaml).
+# ============================================================
+
+script:
+  # לחיצה על מקש בשלט. key = שם המקש של Android TV, למשל:
+  # DPAD_UP / DPAD_DOWN / DPAD_LEFT / DPAD_RIGHT / DPAD_CENTER / BACK / HOME
+  # CHANNEL_UP / CHANNEL_DOWN / VOLUME_MUTE / 0..9
+  tv_key:
+    alias: "טלוויזיה – מקש בשלט"
+    icon: mdi:remote-tv
+    mode: queued
+    fields:
+      key: { description: "שם המקש", example: "DPAD_UP" }
+    sequence:
+      - if:
+          - condition: template
+            value_template: "{{ states('remote.tv_living_room') not in ['unknown', 'unavailable'] }}"
+        then:
+          - action: remote.send_command
+            target: { entity_id: remote.tv_living_room }
+            data: { command: "{{ key }}" }
+        else:
+          # הדגמה: רק השתקה משנה משהו
+          - if:
+              - condition: template
+                value_template: "{{ key == 'VOLUME_MUTE' }}"
+            then:
+              - action: media_player.volume_mute
+                target: { entity_id: media_player.tv_living_room }
+                data: { is_volume_muted: "{{ not is_state_attr('media_player.tv_living_room', 'is_volume_muted', true) }}" }
+
+  # פתיחת אפליקציה. את הקישורים (deep link / activity) ממלאים אחרי החיבור –
+  # בודקים על הטלוויזיה איך כל אפליקציה נפתחת.
+  tv_open_app:
+    alias: "טלוויזיה – פתיחת אפליקציה"
+    icon: mdi:apps
+    mode: single
+    fields:
+      app: { description: "שם האפליקציה (כמו בדשבורד)", example: "Televizo" }
+    variables:
+      app_links:
+        "Televizo": ""      # לקבוע אחרי החיבור
+        "מוזיקה": ""        # שם האפליקציה – שוהם יגיד בבית החדש
+      link: "{{ app_links.get(app, '') }}"
+    sequence:
+      - action: media_player.turn_on
+        target: { entity_id: media_player.tv_living_room }
+      - if:
+          - condition: template
+            value_template: "{{ link != '' and states('remote.tv_living_room') not in ['unknown', 'unavailable'] }}"
+        then:
+          - action: remote.turn_on
+            target: { entity_id: remote.tv_living_room }
+            data: { activity: "{{ link }}" }
+        else:
+          # הדגמה / עוד אין קישור: רק מסמן איזו אפליקציה "פתוחה"
+          - action: media_player.select_source
+            target: { entity_id: media_player.tv_living_room }
+            data: { source: "{{ app }}" }
+            continue_on_error: true
+
+  # ערוץ לפי מספר (לערוצים מועדפים בעתיד): שולח את הספרות אחת-אחת
+  tv_channel:
+    alias: "טלוויזיה – ערוץ לפי מספר"
+    icon: mdi:numeric
+    mode: single
+    fields:
+      number: { description: "מספר הערוץ", example: "12" }
+    sequence:
+      - repeat:
+          for_each: "{{ (number | string) | list }}"
+          sequence:
+            - action: script.tv_key
+              data: { key: "{{ repeat.item }}" }
+            - delay: { milliseconds: 300 }
+      - action: script.tv_key
+        data: { key: "DPAD_CENTER" }
