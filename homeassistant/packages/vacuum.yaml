@@ -1,48 +1,67 @@
 # ============================================================
-#  שואב רובוטי Dreame (אינטגרציית Dreame Vacuum)
-#  ניקוי לפי חדר: אחרי החיבור, בודקים במפה באפליקציה את מספרי החדרים
-#  (segments) ומעדכנים את הטבלה room_segments למטה.
+#  שואב רובוטי Dreame X50 (אינטגרציית Dreame Vacuum)
+#  בדשבורד, כמו באפליקציה: בוחרים שיטת ניקוי, עוצמת שאיבה, כמות מים,
+#  כמה פעמים, ומסמנים חדרים – ואז "נקה חדרים שנבחרו".
+#  שיטה/עוצמה/מים הן הגדרות של השואב עצמו (select.dreame_*), משתנות מיד.
+#  אחרי החיבור: בודקים במפה באפליקציה את מספרי החדרים (segments)
+#  ומעדכנים את room_segments בסקריפט למטה.
 # ============================================================
 
+input_boolean:
+  vacuum_room_living:   { name: "סלון",           icon: mdi:sofa }
+  vacuum_room_dining:   { name: "פינת אוכל",      icon: mdi:table-chair }
+  vacuum_room_kitchen:  { name: "מטבח",           icon: mdi:silverware-fork-knife }
+  vacuum_room_hallway:  { name: "פרוזדור",        icon: mdi:door }
+  vacuum_room_parents:  { name: "חדר הורים",      icon: mdi:bed-king }
+  vacuum_room_shoham:   { name: "החדר של שוהם",   icon: mdi:bed }
+  vacuum_room_mamad:    { name: "ממ\"ד",          icon: mdi:shield-home }
+
 input_select:
-  vacuum_room:
-    name: "חדר לניקוי"
-    icon: mdi:floor-plan
-    options:
-      - סלון
-      - מטבח
-      - פינת אוכל
-      - פרוזדור
-      - חדר הורים
-      - חדר שינה
-      - ממ"ד
+  vacuum_repeats:
+    name: "כמה פעמים"
+    icon: mdi:repeat
+    options: ["פעם אחת", "פעמיים", "שלוש פעמים"]
 
 script:
-  vacuum_clean_room:
-    alias: "שואב – ניקוי חדר"
+  vacuum_clean_rooms:
+    alias: "שואב – ניקוי החדרים שנבחרו"
     icon: mdi:robot-vacuum
     mode: single
-    fields:
-      room: { description: "שם החדר", example: "סלון" }
     variables:
+      # מספר החדר במפה של Dreame (לעדכן אחרי החיבור)
       room_segments:
-        "סלון": 1
-        "מטבח": 2
-        "פינת אוכל": 3
-        "פרוזדור": 4
-        "חדר הורים": 5
-        "חדר שינה": 6
-        "ממ\"ד": 7
-      target_room: "{{ room if room is defined else states('input_select.vacuum_room') }}"
+        input_boolean.vacuum_room_living: 1
+        input_boolean.vacuum_room_dining: 2
+        input_boolean.vacuum_room_kitchen: 3
+        input_boolean.vacuum_room_hallway: 4
+        input_boolean.vacuum_room_parents: 5
+        input_boolean.vacuum_room_shoham: 6
+        input_boolean.vacuum_room_mamad: 7
+      selected: >-
+        {{ room_segments.keys() | select('is_state', 'on') | list }}
+      segments: >-
+        {{ selected | map('extract', room_segments) | list }}
+      repeats: >-
+        {{ {'פעם אחת': 1, 'פעמיים': 2, 'שלוש פעמים': 3}[states('input_select.vacuum_repeats')] | default(1) }}
     sequence:
       - if:
           - condition: template
             value_template: "{{ state_attr('vacuum.dreame', 'demo') == 'true' }}"
         then:
+          # הדגמה: פשוט מתחיל ניקוי
           - action: vacuum.start
             target: { entity_id: vacuum.dreame }
         else:
-          - action: dreame_vacuum.vacuum_clean_segment
-            target: { entity_id: vacuum.dreame }
-            data:
-              segments: ["{{ room_segments[target_room] }}"]
+          - if:
+              - condition: template
+                value_template: "{{ segments | count > 0 }}"
+            then:
+              - action: dreame_vacuum.vacuum_clean_segment
+                target: { entity_id: vacuum.dreame }
+                data:
+                  segments: "{{ segments }}"
+                  repeats: "{{ repeats }}"
+            else:
+              # לא סומן חדר – ניקוי של כל הבית
+              - action: vacuum.start
+                target: { entity_id: vacuum.dreame }

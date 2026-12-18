@@ -300,8 +300,12 @@ views:
     path: rooms
     icon: mdi:floor-plan
     type: sections
-    max_columns: 4
-    dense_section_placement: true
+    max_columns: 3                   # טאבלט ומחשב: 3 בשורה
+    dense_section_placement: false   # הסדר כמו בקובץ
+    # שורה 1: סלון ופינת אוכל | מטבח | פרוזדור ושירותים
+    # שורה 2: יחידת הורים | החדר של שוהם | ממ"ד + חוץ
+    # שורה 3: שואב רובוטי לכל הרוחב
+    # גבהים מאוזנים (rows) כדי שלא יהיו חללים ריקים בין השורות
     sections:
       - type: grid
         cards:
@@ -332,12 +336,18 @@ views:
           - type: tile
             entity: climate.ac_central
             name: מזגן מרכזי
-            icon: mdi:fan
+            icon: mdi:air-conditioner
             state_content: [state, current_temperature]
             features_position: bottom
             features:
               - type: climate-hvac-modes
-                hvac_modes: ["off", cool, heat, fan_only, dry]
+                hvac_modes: ["off", cool, heat, dry, fan_only, auto]
+              - type: climate-fan-modes
+                style: icons
+                fan_modes: [auto, low, medium, high]
+              - type: climate-swing-modes
+                style: icons
+                swing_modes: ["off", "on"]
               - type: target-temperature
             grid_options: { columns: 12 }
             card_mod: *anim_climate
@@ -359,8 +369,9 @@ views:
             entity: light.kitchen
             name: מטבח
             icon: mdi:ceiling-light
+            vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 12 }
+            grid_options: { columns: 12, rows: 4 }
             card_mod: *anim_light
           - type: tile
             entity: cover.kitchen_shutter
@@ -369,8 +380,58 @@ views:
             features:
               - type: cover-open-close
               - type: cover-position
-            grid_options: { columns: 12 }
+            grid_options: { columns: 12, rows: 4 }
             card_mod: *anim_cover
+      - type: grid
+        cards:
+          - type: heading
+            heading: פרוזדור ושירותים
+            icon: mdi:door
+          - type: tile
+            entity: light.hallway
+            name: פרוזדור
+            icon: mdi:wall-sconce-flat
+            vertical: true
+            tap_action: { action: toggle }
+            grid_options: { columns: 12, rows: 2 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.guest_toilet
+            name: שירותים
+            icon: mdi:toilet
+            tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.main_bathroom
+            name: שירותים ראשי
+            icon: mdi:shower-head
+            tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+            card_mod: *anim_light
+          - type: tile
+            entity: light.laundry
+            name: חדר כביסה
+            icon: mdi:washing-machine
+            tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+            card_mod: *anim_light
+          - type: tile
+            entity: switch.boiler
+            name: דוד
+            icon: mdi:water-boiler
+            vertical: true
+            tap_action: { action: toggle }
+            grid_options: { columns: 6, rows: 3 }
+            card_mod: *anim_heat
+          - type: tile
+            entity: switch.heater_main_bathroom
+            name: תנור חימום
+            icon: mdi:radiator
+            vertical: true
+            tap_action: { action: toggle }
+            grid_options: { columns: 6, rows: 3 }
+            card_mod: *anim_heat
       - type: grid
         cards:
           - type: heading
@@ -388,7 +449,7 @@ views:
             name: חדר שינה הורים
             icon: mdi:ceiling-light
             tap_action: { action: toggle }
-            grid_options: { columns: 6 }
+            grid_options: { columns: 12 }
             card_mod: *anim_light
           - type: tile
             entity: light.parents_bathroom
@@ -398,14 +459,27 @@ views:
             grid_options: { columns: 6 }
             card_mod: *anim_light
           - type: tile
+            entity: switch.heater_parents_bathroom
+            name: תנור חימום שירותים
+            icon: mdi:radiator
+            tap_action: { action: toggle }
+            grid_options: { columns: 6 }
+            card_mod: *anim_heat
+          - type: tile
             entity: climate.ac_parents
             name: מזגן יחידת הורים
-            icon: mdi:fan
+            icon: mdi:air-conditioner
             state_content: [state, current_temperature]
             features_position: bottom
             features:
               - type: climate-hvac-modes
-                hvac_modes: ["off", cool, heat, fan_only, dry]
+                hvac_modes: ["off", cool, heat, dry, fan_only, auto]
+              - type: climate-fan-modes
+                style: icons
+                fan_modes: [auto, low, medium, high]
+              - type: climate-swing-modes
+                style: icons
+                swing_modes: ["off", "on"]
               - type: target-temperature
             grid_options: { columns: 12 }
             card_mod: *anim_climate
@@ -418,17 +492,10 @@ views:
               - type: cover-position
             grid_options: { columns: 12 }
             card_mod: *anim_cover
-          - type: tile
-            entity: switch.heater_parents_bathroom
-            name: תנור חימום
-            icon: mdi:radiator
-            tap_action: { action: toggle }
-            grid_options: { columns: 12 }
-            card_mod: *anim_heat
       - type: grid
         cards:
           - type: heading
-            heading: חדר שינה
+            heading: החדר של שוהם
             icon: mdi:bed
             badges:
               - type: entity
@@ -439,26 +506,33 @@ views:
                 show_state: true
           - type: tile
             entity: light.bedroom
-            name: חדר שינה
+            name: החדר של שוהם
             icon: mdi:ceiling-light
+            vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 12 }
+            grid_options: { columns: 12, rows: 2 }
             card_mod: *anim_light
           - type: tile
             entity: climate.ac_bedroom
-            name: מזגן חדר שינה
-            icon: mdi:fan
+            name: מזגן
+            icon: mdi:air-conditioner
             state_content: [state, current_temperature]
             features_position: bottom
             features:
               - type: climate-hvac-modes
-                hvac_modes: ["off", cool, heat, fan_only, dry]
+                hvac_modes: ["off", cool, heat, dry, fan_only, auto]
+              - type: climate-fan-modes
+                style: icons
+                fan_modes: [auto, low, medium, high]
+              - type: climate-swing-modes
+                style: icons
+                swing_modes: ["off", "on"]
               - type: target-temperature
             grid_options: { columns: 12 }
             card_mod: *anim_climate
           - type: tile
             entity: cover.bedroom_shutter
-            name: תריס חדר שינה
+            name: תריס
             features_position: bottom
             features:
               - type: cover-open-close
@@ -481,61 +555,28 @@ views:
             entity: light.mamad
             name: ממ"ד
             icon: mdi:ceiling-light
+            vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 12 }
+            grid_options: { columns: 12, rows: 2 }
             card_mod: *anim_light
           - type: tile
             entity: climate.ac_mamad
             name: מזגן ממ"ד
-            icon: mdi:fan
+            icon: mdi:air-conditioner
             state_content: [state, current_temperature]
             features_position: bottom
             features:
               - type: climate-hvac-modes
-                hvac_modes: ["off", cool, heat, fan_only, dry]
+                hvac_modes: ["off", cool, heat, dry, fan_only, auto]
+              - type: climate-fan-modes
+                style: icons
+                fan_modes: [auto, low, medium, high]
+              - type: climate-swing-modes
+                style: icons
+                swing_modes: ["off", "on"]
               - type: target-temperature
             grid_options: { columns: 12 }
             card_mod: *anim_climate
-      - type: grid
-        cards:
-          - type: heading
-            heading: פרוזדור ושירותים
-            icon: mdi:door
-          - type: tile
-            entity: light.hallway
-            name: פרוזדור
-            icon: mdi:wall-sconce-flat
-            tap_action: { action: toggle }
-            grid_options: { columns: 6 }
-            card_mod: *anim_light
-          - type: tile
-            entity: light.guest_toilet
-            name: שירותים
-            icon: mdi:toilet
-            tap_action: { action: toggle }
-            grid_options: { columns: 6 }
-            card_mod: *anim_light
-          - type: tile
-            entity: light.main_bathroom
-            name: שירותים ראשי
-            icon: mdi:shower-head
-            tap_action: { action: toggle }
-            grid_options: { columns: 12 }
-            card_mod: *anim_light
-          - type: tile
-            entity: switch.heater_main_bathroom
-            name: תנור חימום
-            icon: mdi:radiator
-            tap_action: { action: toggle }
-            grid_options: { columns: 6 }
-            card_mod: *anim_heat
-          - type: tile
-            entity: sensor.heater_main_bathroom_power
-            name: הספק תנור
-            icon: mdi:flash
-            grid_options: { columns: 6 }
-      - type: grid
-        cards:
           - type: heading
             heading: חוץ
             icon: mdi:tree
@@ -543,47 +584,144 @@ views:
             entity: light.garden
             name: גינה
             icon: mdi:outdoor-lamp
+            vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 6 }
+            grid_options: { columns: 6, rows: 2 }
             card_mod: *anim_light
           - type: tile
             entity: light.sun_balcony
             name: מרפסת שמש
             icon: mdi:coach-lamp
+            vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 6 }
+            grid_options: { columns: 6, rows: 2 }
             card_mod: *anim_light
       - type: grid
+        column_span: 3
         cards:
           - type: heading
-            heading: שואב רובוטי
+            heading: שואב רובוטי – Dreame X50
             icon: mdi:robot-vacuum
             badges:
               - type: entity
                 entity: sensor.dreame_battery_level
                 show_state: true
+          # אנימציה: בעגינה – השואב והתחנה; בעבודה – שואב נוסע; עצר – שואב עומד
+          # (קבצי SVG ב-www/dreame → /local/dreame/)
+          - type: picture-entity
+            entity: vacuum.dreame
+            show_name: false
+            show_state: false
+            image: /local/dreame/idle.svg
+            state_image:
+              docked: /local/dreame/docked.svg
+              cleaning: /local/dreame/cleaning.svg
+              returning: /local/dreame/cleaning.svg
+              paused: /local/dreame/idle.svg
+              idle: /local/dreame/idle.svg
+              error: /local/dreame/idle.svg
+            tap_action: { action: more-info }
+            grid_options: { columns: 12, rows: 6 }
+            card_mod:
+              style: |
+                ha-card { background: var(--ha-card-background) !important; }
+                hui-image img, img { object-fit: contain !important; }
           - type: tile
             entity: vacuum.dreame
-            name: Dreame
+            name: Dreame X50
             icon: mdi:robot-vacuum
+            state_content: [state, battery_level]
             features_position: bottom
             features:
               - type: vacuum-commands
                 commands: [start_pause, stop, return_home]
-            grid_options: { columns: 12 }
+            grid_options: { columns: 24 }
             card_mod: *anim_vacuum
           - type: tile
-            entity: input_select.vacuum_room
-            name: חדר לניקוי
-            features_position: bottom
-            features:
-              - type: select-options
-            grid_options: { columns: 8 }
-          - type: button
-            name: נקה
+            entity: select.dreame_cleaning_mode
+            name: שיטת ניקוי
             icon: mdi:broom
-            tap_action: { action: perform-action, perform_action: script.vacuum_clean_room }
-            grid_options: { columns: 4, rows: 2 }
+            features_position: bottom
+            features: [ { type: select-options } ]
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: select.dreame_suction_level
+            name: עוצמת שאיבה
+            icon: mdi:fan
+            features_position: bottom
+            features: [ { type: select-options } ]
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: select.dreame_mop_pad_humidity
+            name: כמות מים
+            icon: mdi:water
+            features_position: bottom
+            features: [ { type: select-options } ]
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: input_select.vacuum_repeats
+            name: כמה פעמים
+            icon: mdi:repeat
+            features_position: bottom
+            features: [ { type: select-options } ]
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: input_boolean.vacuum_room_living
+            name: סלון
+            icon: mdi:sofa
+            hide_state: true
+            tap_action: { action: toggle }
+            grid_options: { columns: 9 }
+          - type: tile
+            entity: input_boolean.vacuum_room_dining
+            name: פינת אוכל
+            icon: mdi:table-chair
+            hide_state: true
+            tap_action: { action: toggle }
+            grid_options: { columns: 9 }
+          - type: tile
+            entity: input_boolean.vacuum_room_kitchen
+            name: מטבח
+            icon: mdi:silverware-fork-knife
+            hide_state: true
+            tap_action: { action: toggle }
+            grid_options: { columns: 9 }
+          - type: tile
+            entity: input_boolean.vacuum_room_hallway
+            name: פרוזדור
+            icon: mdi:door
+            hide_state: true
+            tap_action: { action: toggle }
+            grid_options: { columns: 9 }
+          - type: tile
+            entity: input_boolean.vacuum_room_parents
+            name: חדר הורים
+            icon: mdi:bed-king
+            hide_state: true
+            tap_action: { action: toggle }
+            grid_options: { columns: 9 }
+          - type: tile
+            entity: input_boolean.vacuum_room_shoham
+            name: החדר של שוהם
+            icon: mdi:bed
+            hide_state: true
+            tap_action: { action: toggle }
+            grid_options: { columns: 9 }
+          - type: tile
+            entity: input_boolean.vacuum_room_mamad
+            name: ממ"ד
+            icon: mdi:shield-home
+            hide_state: true
+            tap_action: { action: toggle }
+            grid_options: { columns: 9 }
+          - type: tile
+            entity: script.vacuum_clean_rooms
+            name: נקה חדרים שנבחרו
+            icon: mdi:play-circle
+            color: primary
+            hide_state: true
+            tap_action: { action: perform-action, perform_action: script.vacuum_clean_rooms }
+            grid_options: { columns: 9 }
   - title: חשמל
     path: energy
     icon: mdi:lightning-bolt

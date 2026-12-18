@@ -14,6 +14,7 @@ group:
       - light.parents_bedroom
       - light.bedroom
       - light.main_bathroom
+      - light.laundry
       - light.parents_bathroom
       - light.mamad
       - light.garden

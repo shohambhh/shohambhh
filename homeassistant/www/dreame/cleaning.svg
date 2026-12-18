@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" width="360" height="300">
+  <!-- Dreame X50 בעבודה: מבט מלמעלה, נוסע הלוך-חזור, מברשות צד מסתובבות, לידאר סורק, אבק נשאב -->
+  <defs>
+    <radialGradient id="body" cx=".38" cy=".32" r=".8">
+      <stop offset="0" stop-color="#4a4e57"/><stop offset=".6" stop-color="#25282d"/><stop offset="1" stop-color="#131418"/>
+    </radialGradient>
+    <radialGradient id="lid" cx=".4" cy=".35" r=".8">
+      <stop offset="0" stop-color="#5a5f69"/><stop offset="1" stop-color="#1d1f23"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F2A65A" stop-opacity=".55"/><stop offset="1" stop-color="#F2A65A" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7fb8e8" stop-opacity="0"/><stop offset=".5" stop-color="#7fb8e8" stop-opacity=".22"/><stop offset="1" stop-color="#7fb8e8" stop-opacity="0"/>
+    </linearGradient>
+    <g id="brush">
+      <circle r="4" fill="#2a2d33"/>
+      <g stroke="#8b8f96" stroke-width="1.6" stroke-linecap="round" opacity=".9">
+        <line x1="0" y1="0" x2="0" y2="-17"/><line x1="0" y1="0" x2="14.7" y2="8.5"/><line x1="0" y1="0" x2="-14.7" y2="8.5"/>
+      </g>
+    </g>
+    <style>
+      .drive  { animation: drive 7s ease-in-out infinite; }
+      .spin   { animation: spin .55s linear infinite; transform-box: fill-box; transform-origin: center; }
+      .spinr  { animation: spin .55s linear infinite reverse; transform-box: fill-box; transform-origin: center; }
+      .lidar  { animation: spin 1.6s linear infinite; transform-origin: 0 0; }
+      .wet    { animation: wet 7s ease-in-out infinite; }
+      .d1 { animation: dust 1.4s ease-in infinite; }
+      .d2 { animation: dust 1.4s ease-in infinite .45s; }
+      .d3 { animation: dust 1.4s ease-in infinite .9s; }
+      @keyframes drive {
+        0%   { transform: translate(-95px, 0) rotate(0deg); }
+        42%  { transform: translate(95px, 0) rotate(0deg); }
+        50%  { transform: translate(95px, 0) rotate(180deg); }
+        92%  { transform: translate(-95px, 0) rotate(180deg); }
+        100% { transform: translate(-95px, 0) rotate(360deg); }
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes wet  { 0%,100% { opacity: .5; } 46%,54% { opacity: .9; } }
+      @keyframes dust { 0% { transform: translate(34px, 0); opacity: 0; } 25% { opacity: .9; } 100% { transform: translate(4px, 0); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <!-- פס ניקוי (רצפה רטובה) -->
+  <rect class="wet" x="40" y="112" width="280" height="76" rx="38" fill="url(#trail)"/>
+
+  <g transform="translate(180 150)">
+    <g class="drive">
+      <ellipse cx="4" cy="8" rx="56" ry="56" fill="#000" opacity=".14"/>
+      <!-- גוף -->
+      <circle r="54" fill="url(#body)"/>
+      <circle r="54" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
+      <path d="M38 -38 A54 54 0 0 1 38 38" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
+      <path d="M44 -30 A54 54 0 0 1 44 30" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.5"/>
+      <circle r="40" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.5"/>
+      <!-- מברשות צד (בחזית, בולטות מהגוף) -->
+      <g transform="translate(46 -40)"><g class="spin"><use href="#brush"/></g></g>
+      <g transform="translate(46 40)"><g class="spinr"><use href="#brush"/></g></g>
+      <!-- לידאר -->
+      <g transform="translate(-6 0)">
+        <g class="lidar"><path d="M0 0 L60 -16 A62 62 0 0 1 60 16 Z" fill="url(#beam)"/></g>
+        <circle r="15" fill="url(#lid)"/>
+        <circle r="15" fill="none" stroke="#fff" stroke-opacity=".12"/>
+        <circle r="5" fill="#F2A65A" opacity=".9"/>
+      </g>
+      <circle cx="-34" cy="0" r="3" fill="#5BE08A"/>
+      <!-- אבק נשאב -->
+      <g transform="translate(58 -10)"><circle class="d1" r="2.4" fill="#a08c78"/></g>
+      <g transform="translate(60 6)"><circle class="d2" r="1.8" fill="#a08c78"/></g>
+      <g transform="translate(56 18)"><circle class="d3" r="2.1" fill="#a08c78"/></g>
+    </g>
+  </g>
+</svg>

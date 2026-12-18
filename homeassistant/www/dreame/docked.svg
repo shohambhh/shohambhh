@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" width="360" height="300">
+  <!-- Dreame X50 בעגינה: תחנה גבוהה כהה, השואב על הרמפה, נורית טעינה פועמת -->
+  <defs>
+    <linearGradient id="st" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a3e46"/><stop offset=".55" stop-color="#22252b"/><stop offset="1" stop-color="#16181c"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4f58"/><stop offset="1" stop-color="#2b2e34"/>
+    </linearGradient>
+    <linearGradient id="rb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#43474f"/><stop offset=".5" stop-color="#25282d"/><stop offset="1" stop-color="#121316"/>
+    </linearGradient>
+    <linearGradient id="ramp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b3f47"/><stop offset="1" stop-color="#1c1e22"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#5BE08A" stop-opacity=".9"/><stop offset="1" stop-color="#5BE08A" stop-opacity="0"/></radialGradient>
+    <clipPath id="stc"><rect x="108" y="22" width="144" height="232" rx="20"/></clipPath>
+    <style>
+      .led  { animation: pulse 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .halo { animation: halo 2.2s ease-in-out infinite; }
+      .bolt { animation: bolt 2.2s ease-in-out infinite; }
+      .sh   { animation: sweep 5.5s ease-in-out infinite; }
+      .lvl  { animation: lvl 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+      @keyframes pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+      @keyframes halo  { 0%,100% { opacity: 0; } 50% { opacity: .85; } }
+      @keyframes bolt  { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+      @keyframes sweep { 0% { transform: translateX(-180px); } 55%,100% { transform: translateX(200px); } }
+      @keyframes lvl   { 0% { transform: scaleX(.25); } 70%,100% { transform: scaleX(1); } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <ellipse cx="180" cy="272" rx="128" ry="12" fill="#000" opacity=".13"/>
+
+  <!-- תחנת עגינה -->
+  <rect x="108" y="22" width="144" height="232" rx="20" fill="url(#st)"/>
+  <g clip-path="url(#stc)">
+    <rect x="108" y="22" width="144" height="58" fill="url(#lid)"/>
+    <rect class="sh" x="108" y="22" width="70" height="232" fill="url(#shine)"/>
+  </g>
+  <line x1="114" y1="80" x2="246" y2="80" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
+  <line x1="114" y1="82" x2="246" y2="82" stroke="#fff" stroke-opacity=".06" stroke-width="1"/>
+  <!-- מכלי מים (חלון כהה) -->
+  <rect x="124" y="94" width="52" height="70" rx="10" fill="#101215" stroke="#fff" stroke-opacity=".07"/>
+  <rect x="184" y="94" width="52" height="70" rx="10" fill="#101215" stroke="#fff" stroke-opacity=".07"/>
+  <rect x="128" y="122" width="44" height="38" rx="7" fill="#5aa9e6" opacity=".55"/>
+  <rect x="188" y="134" width="44" height="26" rx="7" fill="#8b8f96" opacity=".35"/>
+  <!-- נורית + מד טעינה -->
+  <circle class="halo" cx="180" cy="51" r="16" fill="url(#glow)"/>
+  <circle class="led" cx="180" cy="51" r="4.5" fill="#5BE08A"/>
+  <!-- רמפה -->
+  <path d="M96 254 L264 254 L252 232 L108 232 Z" fill="url(#ramp)"/>
+  <rect x="104" y="252" width="152" height="8" rx="4" fill="#15171a"/>
+
+  <!-- השואב על הרמפה (מבט מלפנים) -->
+  <g>
+    <rect x="166" y="196" width="28" height="12" rx="5" fill="#2d3036"/>
+    <rect x="172" y="193" width="16" height="5" rx="2.5" fill="#3b3f46"/>
+    <rect x="112" y="205" width="136" height="34" rx="16" fill="url(#rb)"/>
+    <rect x="118" y="208" width="124" height="4" rx="2" fill="#fff" opacity=".10"/>
+    <rect x="126" y="226" width="108" height="3" rx="1.5" fill="#000" opacity=".35"/>
+    <circle class="led" cx="180" cy="219" r="2.6" fill="#5BE08A"/>
+  </g>
+
+  <!-- סמל טעינה -->
+  <g class="bolt" transform="translate(262 118)">
+    <rect x="-4" y="-2" width="44" height="22" rx="6" fill="none" stroke="#5BE08A" stroke-width="2.4"/>
+    <rect x="40" y="5" width="4" height="8" rx="1.5" fill="#5BE08A"/>
+    <rect class="lvl" x="0" y="2" width="36" height="14" rx="3" fill="#5BE08A" opacity=".85"/>
+  </g>
+</svg>

@@ -19,6 +19,7 @@
 #  | תאורה – חדר שינה הורים       | light.parents_bedroom  ← מחובר: switch.room_switch (Tuya) |
 #  | תאורה – חדר שינה             | light.bedroom                               |
 #  | תאורה – שירותים ראשי         | light.main_bathroom                         |
+#  | תאורה – חדר כביסה            | light.laundry                               |
 #  | תאורה – שירותים יחידת הורים  | light.parents_bathroom                      |
 #  | תאורה – ממ"ד                 | light.mamad                                 |
 #  | תאורה – גינה                 | light.garden                                |
@@ -42,6 +43,9 @@
 #  | הספק תנור שירותים ראשי        | sensor.heater_main_bathroom_power           |
 #  | סוללת טאבלט (Companion App)   | sensor.tablet_battery_level                 |
 #  | שואב Dreame                   | vacuum.dreame + sensor.dreame_battery_level |
+#  |   שיטת ניקוי                  | select.dreame_cleaning_mode                 |
+#  |   עוצמת שאיבה                 | select.dreame_suction_level                 |
+#  |   כמות מים למגב               | select.dreame_mop_pad_humidity              |
 #  | מד אנרגיה – מתח לכל פאזה      | sensor.grid_voltage_a / _b / _c             |
 #  | מד אנרגיה – זרם לכל פאזה      | sensor.grid_current_a / _b / _c             |
 #  | מד אנרגיה – הספק לכל פאזה     | sensor.grid_power_a / _b / _c               |
@@ -59,13 +63,11 @@ input_boolean:
   demo_light_parents_bedroom: { name: "דמו – חדר שינה הורים" }
   demo_light_bedroom: { name: "דמו – חדר שינה" }
   demo_light_main_bathroom: { name: "דמו – שירותים ראשי" }
+  demo_light_laundry: { name: "דמו – חדר כביסה" }
   demo_light_parents_bathroom: { name: "דמו – שירותים יחידת הורים" }
   demo_light_mamad: { name: "דמו – ממ\"ד" }
   demo_light_garden: { name: "דמו – גינה" }
   demo_light_sun_balcony: { name: "דמו – מרפסת שמש" }
-  demo_ac_central: { name: "דמו – מזגן מרכזי" }
-  demo_ac_parents: { name: "דמו – יחידת הורים" }
-  demo_ac_bedroom: { name: "דמו – חדר שינה" }
   demo_ac_mamad: { name: "דמו – ממ\"ד" }
   demo_boiler: { name: "דמו – דוד" }
   demo_heater_main_bathroom: { name: "דמו – תנור שירותים ראשי" }
@@ -83,50 +85,16 @@ input_number:
 input_select:
   demo_vacuum_state:
     name: "דמו – מצב שואב"
-    options: [docked, cleaning, returning, idle]
-
-# ---------- מזגנים (הדגמה): Broadlink+SmartIR יחליפו את אלה ----------
-climate:
-  - platform: generic_thermostat
-    name: "AC Central"
-    unique_id: demo_ac_central
-    heater: input_boolean.demo_ac_central
-    target_sensor: sensor.living_room_temperature
-    ac_mode: true
-    min_temp: 16
-    max_temp: 30
-    target_temp: 24
-    target_temp_step: 1
-  - platform: generic_thermostat
-    name: "AC Parents"
-    unique_id: demo_ac_parents
-    heater: input_boolean.demo_ac_parents
-    target_sensor: sensor.parents_room_temperature
-    ac_mode: true
-    min_temp: 16
-    max_temp: 30
-    target_temp: 24
-    target_temp_step: 1
-  - platform: generic_thermostat
-    name: "AC Bedroom"
-    unique_id: demo_ac_bedroom
-    heater: input_boolean.demo_ac_bedroom
-    target_sensor: sensor.bedroom_temperature
-    ac_mode: true
-    min_temp: 16
-    max_temp: 30
-    target_temp: 24
-    target_temp_step: 1
-  - platform: generic_thermostat
-    name: "AC Mamad"
-    unique_id: demo_ac_mamad
-    heater: input_boolean.demo_ac_mamad
-    target_sensor: sensor.mamad_temperature
-    ac_mode: true
-    min_temp: 16
-    max_temp: 30
-    target_temp: 24
-    target_temp_step: 1
+    options: [docked, cleaning, returning, paused, idle]
+  demo_dreame_cleaning_mode:
+    name: "דמו – שיטת ניקוי"
+    options: ["CleanGenius (אוטומטי)", "שאיבה", "שטיפה", "שאיבה ושטיפה", "שטיפה אחרי שאיבה"]
+  demo_dreame_suction_level:
+    name: "דמו – עוצמת שאיבה"
+    options: ["שקט", "רגיל", "חזק", "מקסימום"]
+  demo_dreame_mop_pad_humidity:
+    name: "דמו – כמות מים"
+    options: ["יבש", "לח", "רטוב"]
 
 template:
   - light:
@@ -155,6 +123,11 @@ template:
         state: "{{ is_state('input_boolean.demo_light_guest_toilet', 'on') }}"
         turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_guest_toilet } }
         turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_guest_toilet } }
+      - name: "Laundry"
+        unique_id: demo_light_laundry
+        state: "{{ is_state('input_boolean.demo_light_laundry', 'on') }}"
+        turn_on:  { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_light_laundry } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_light_laundry } }
       # אמיתי: מתג Smart Life (Tuya, WB-Smart Switch1) – switch.room_switch
       - name: "Parents Bedroom"
         unique_id: demo_light_parents_bedroom
@@ -246,6 +219,110 @@ template:
         close_cover: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_kitchen }, data: { value: 0 } }
         stop_cover: []
         set_cover_position: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_kitchen }, data: { value: "{{ position }}" } }
+  # ---------- מזגנים (הדגמה): כמו SmartIR – כל המצבים, עוצמת מאוורר ותנודה ----------
+  #  מצב "אופטימי": המזגן זוכר מה בחרו. SmartIR (Broadlink) יחליף אותם עם אותו entity_id.
+  - climate:
+      - name: "AC Central"
+        unique_id: demo_tpl_ac_central
+        default_entity_id: climate.ac_central
+        optimistic: true
+        temperature_unit: "°C"
+        precision: 1
+        target_temperature_step: 1
+        min_temperature: 16
+        max_temperature: 30
+        current_temperature: "{{ states('sensor.living_room_temperature') }}"
+        current_humidity: "{{ states('sensor.living_room_humidity') }}"
+        hvac_modes: "{{ ['off', 'cool', 'heat', 'dry', 'fan_only', 'auto'] }}"
+        fan_modes: "{{ ['auto', 'low', 'medium', 'high'] }}"
+        swing_modes: "{{ ['off', 'on'] }}"
+        set_hvac_mode: [ { delay: 0 } ]
+        set_fan_mode: [ { delay: 0 } ]
+        set_swing_mode: [ { delay: 0 } ]
+        set_temperature: [ { delay: 0 } ]
+      - name: "AC Parents"
+        unique_id: demo_tpl_ac_parents
+        default_entity_id: climate.ac_parents
+        optimistic: true
+        temperature_unit: "°C"
+        precision: 1
+        target_temperature_step: 1
+        min_temperature: 16
+        max_temperature: 30
+        current_temperature: "{{ states('sensor.parents_room_temperature') }}"
+        current_humidity: "{{ states('sensor.parents_room_humidity') }}"
+        hvac_modes: "{{ ['off', 'cool', 'heat', 'dry', 'fan_only', 'auto'] }}"
+        fan_modes: "{{ ['auto', 'low', 'medium', 'high'] }}"
+        swing_modes: "{{ ['off', 'on'] }}"
+        set_hvac_mode: [ { delay: 0 } ]
+        set_fan_mode: [ { delay: 0 } ]
+        set_swing_mode: [ { delay: 0 } ]
+        set_temperature: [ { delay: 0 } ]
+      - name: "AC Bedroom"
+        unique_id: demo_tpl_ac_bedroom
+        default_entity_id: climate.ac_bedroom
+        optimistic: true
+        temperature_unit: "°C"
+        precision: 1
+        target_temperature_step: 1
+        min_temperature: 16
+        max_temperature: 30
+        current_temperature: "{{ states('sensor.bedroom_temperature') }}"
+        current_humidity: "{{ states('sensor.bedroom_humidity') }}"
+        hvac_modes: "{{ ['off', 'cool', 'heat', 'dry', 'fan_only', 'auto'] }}"
+        fan_modes: "{{ ['auto', 'low', 'medium', 'high'] }}"
+        swing_modes: "{{ ['off', 'on'] }}"
+        set_hvac_mode: [ { delay: 0 } ]
+        set_fan_mode: [ { delay: 0 } ]
+        set_swing_mode: [ { delay: 0 } ]
+        set_temperature: [ { delay: 0 } ]
+      - name: "AC Mamad"
+        unique_id: demo_tpl_ac_mamad
+        default_entity_id: climate.ac_mamad
+        optimistic: true
+        temperature_unit: "°C"
+        precision: 1
+        target_temperature_step: 1
+        min_temperature: 16
+        max_temperature: 30
+        current_temperature: "{{ states('sensor.mamad_temperature') }}"
+        current_humidity: "{{ states('sensor.mamad_humidity') }}"
+        hvac_modes: "{{ ['off', 'cool', 'heat', 'dry', 'fan_only', 'auto'] }}"
+        fan_modes: "{{ ['auto', 'low', 'medium', 'high'] }}"
+        swing_modes: "{{ ['off', 'on'] }}"
+        set_hvac_mode: [ { delay: 0 } ]
+        set_fan_mode: [ { delay: 0 } ]
+        set_swing_mode: [ { delay: 0 } ]
+        set_temperature: [ { delay: 0 } ]
+  # ---------- שואב Dreame – הגדרות ניקוי (הדגמה). באינטגרציה האמיתית אלה ישויות select ----------
+  - select:
+      - name: "Dreame Cleaning Mode"
+        unique_id: demo_dreame_cleaning_mode
+        default_entity_id: select.dreame_cleaning_mode
+        state: "{{ states('input_select.demo_dreame_cleaning_mode') }}"
+        options: "{{ state_attr('input_select.demo_dreame_cleaning_mode', 'options') }}"
+        select_option:
+          - action: input_select.select_option
+            target: { entity_id: input_select.demo_dreame_cleaning_mode }
+            data: { option: "{{ option }}" }
+      - name: "Dreame Suction Level"
+        unique_id: demo_dreame_suction_level
+        default_entity_id: select.dreame_suction_level
+        state: "{{ states('input_select.demo_dreame_suction_level') }}"
+        options: "{{ state_attr('input_select.demo_dreame_suction_level', 'options') }}"
+        select_option:
+          - action: input_select.select_option
+            target: { entity_id: input_select.demo_dreame_suction_level }
+            data: { option: "{{ option }}" }
+      - name: "Dreame Mop Pad Humidity"
+        unique_id: demo_dreame_mop_pad_humidity
+        default_entity_id: select.dreame_mop_pad_humidity
+        state: "{{ states('input_select.demo_dreame_mop_pad_humidity') }}"
+        options: "{{ state_attr('input_select.demo_dreame_mop_pad_humidity', 'options') }}"
+        select_option:
+          - action: input_select.select_option
+            target: { entity_id: input_select.demo_dreame_mop_pad_humidity }
+            data: { option: "{{ option }}" }
   - vacuum:
       - name: "Dreame"
         unique_id: demo_vacuum_dreame
@@ -254,7 +331,7 @@ template:
           demo: "true"
         start:          { action: input_select.select_option, target: { entity_id: input_select.demo_vacuum_state }, data: { option: cleaning } }
         stop:           { action: input_select.select_option, target: { entity_id: input_select.demo_vacuum_state }, data: { option: idle } }
-        pause:          { action: input_select.select_option, target: { entity_id: input_select.demo_vacuum_state }, data: { option: idle } }
+        pause:          { action: input_select.select_option, target: { entity_id: input_select.demo_vacuum_state }, data: { option: paused } }
         return_to_base: { action: input_select.select_option, target: { entity_id: input_select.demo_vacuum_state }, data: { option: docked } }
   - sensor:
       - name: "Living Room Temperature"

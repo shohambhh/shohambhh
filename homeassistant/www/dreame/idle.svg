@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" width="360" height="300">
+  <!-- Dreame X50 עומד (מושהה / לא בעגינה): מבט מלמעלה, בלי תנועה -->
+  <defs>
+    <radialGradient id="body" cx=".38" cy=".32" r=".8">
+      <stop offset="0" stop-color="#4a4e57"/><stop offset=".6" stop-color="#25282d"/><stop offset="1" stop-color="#131418"/>
+    </radialGradient>
+    <radialGradient id="lid" cx=".4" cy=".35" r=".8">
+      <stop offset="0" stop-color="#5a5f69"/><stop offset="1" stop-color="#1d1f23"/>
+    </radialGradient>
+    <g id="brush">
+      <circle r="4" fill="#2a2d33"/>
+      <g stroke="#8b8f96" stroke-width="1.6" stroke-linecap="round" opacity=".9">
+        <line x1="0" y1="0" x2="0" y2="-17"/><line x1="0" y1="0" x2="14.7" y2="8.5"/><line x1="0" y1="0" x2="-14.7" y2="8.5"/>
+      </g>
+    </g>
+  </defs>
+  <g transform="translate(180 150) rotate(-90)">
+    <ellipse cx="4" cy="8" rx="56" ry="56" fill="#000" opacity=".14"/>
+    <circle r="54" fill="url(#body)"/>
+    <circle r="54" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
+    <path d="M38 -38 A54 54 0 0 1 38 38" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
+    <path d="M44 -30 A54 54 0 0 1 44 30" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.5"/>
+    <circle r="40" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.5"/>
+    <g transform="translate(46 -40)"><use href="#brush"/></g>
+    <g transform="translate(46 40)"><use href="#brush"/></g>
+    <g transform="translate(-6 0)">
+      <circle r="15" fill="url(#lid)"/>
+      <circle r="15" fill="none" stroke="#fff" stroke-opacity=".12"/>
+      <circle r="5" fill="#8b8f96" opacity=".9"/>
+    </g>
+    <circle cx="-34" cy="0" r="3" fill="#F2A65A"/>
+  </g>
+</svg>
