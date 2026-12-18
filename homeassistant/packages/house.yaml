@@ -37,14 +37,6 @@ group:
     entities:
       - switch.heater_main_bathroom
       - switch.heater_parents_bathroom
-  # אורות שנשארים דולקים בשבת (וכבים בשעה שנקבעה)
-  shabbat_lights:
-    name: "אורות שבת"
-    entities:
-      - light.living_room
-      - light.dining
-      - light.kitchen
-      - light.hallway
 
 script:
   # ---- שליחת התראה: לטלפון + הודעה בתוך Home Assistant ----

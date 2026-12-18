@@ -76,6 +76,20 @@ x-animations:
       #root > *, #root > hui-card > * { margin: 0 !important; }
       #root > hui-card:first-child > * { flex: 1 1 auto !important; min-width: 0; }
       #root > hui-card:last-child > * { flex: 0 0 56px !important; max-width: 56px; }
+  sh_switch: &sh_switch
+    # תזמון שבת: החלק של המתג (הפעלה/כיבוי התזמון), מתחבר לחץ
+    style: |
+      ha-card { height: 100%; border-start-end-radius: 0 !important; border-end-end-radius: 0 !important; border-inline-end: 0 !important; }
+  sh_arrow: &sh_arrow
+    # תזמון שבת: החץ שפותח/סוגר את התפריט (מסתובב כשפתוח)
+    style: |
+      ha-card { height: 100%; display: flex; align-items: center; justify-content: center; padding: 0 !important;
+                border-start-start-radius: 0 !important; border-end-start-radius: 0 !important;
+                border-inline-start: 1px solid var(--divider-color) !important; }
+      ha-state-icon { --mdc-icon-size: 28px; color: var(--primary-text-color) !important; opacity: .75; transition: transform .25s ease; }
+      {% if is_state(config.entity, 'on') %}
+      ha-state-icon { transform: rotate(180deg); }
+      {% endif %}
   heat: &anim_heat
     style: |
       {% if is_state(config.entity, 'on') %}
@@ -236,6 +250,8 @@ views:
               - calendar.family
               # תאריך עברי לכל יום (Jewish Calendar > אפשרויות > אירועים יומיים: רק "תאריך")
               - calendar.jewish_calendar_daily_events
+              # כל המועדים (חגים, צומות, ראש חודש, ימי זיכרון...) – Jewish Calendar > אפשרויות > אירועים שנתיים: רק "חג"
+              - calendar.jewish_calendar_yearly_events
             # התאריך העברי מוצג כטקסט אפור קטן מתחת למספר היום, לא כפס של אירוע.
             # HA צובע את היומן העברי ב-#f4bd4a (יומן שני בכרטיס) – לפי זה מזהים אותו.
             card_mod:
@@ -1091,7 +1107,7 @@ views:
     icon: mdi:candle
     type: sections
     max_columns: 3
-    dense_section_placement: true
+    dense_section_placement: false
     sections:
       - type: grid
         cards:
@@ -1129,81 +1145,243 @@ views:
             icon: mdi:candle
             grid_options: { columns: 6 }
       - type: grid
+        column_span: 2
         cards:
           - type: heading
-            heading: מצב שבת
-            icon: mdi:toggle-switch
+            heading: מצב שבת ותזמונים
+            icon: mdi:candle
           - type: tile
             entity: input_boolean.shabbat_mode
             name: מצב שבת
             icon: mdi:candle
             tap_action: { action: toggle }
-            grid_options: { columns: 6 }
-            card_mod: *anim_light
+            grid_options: { columns: 12 }
           - type: tile
             entity: input_boolean.shabbat_auto
-            name: אוטומטי לפי לוח שנה
+            name: נכנס ויוצא אוטומטית
             icon: mdi:calendar-star
             tap_action: { action: toggle }
-            grid_options: { columns: 6 }
-            card_mod: *anim_light
-          - type: entities
-            title: לפני כניסת שבת
-            show_header_toggle: false
-            entities:
-              - entity: input_boolean.shabbat_boiler_before
-                name: להדליק דוד
-              - entity: input_number.shabbat_prep_minutes
-                name: כמה דקות לפני הדלקת נרות
-          - type: entities
-            title: בכניסת שבת
-            show_header_toggle: false
-            entities:
-              - entity: input_boolean.shabbat_close_shutters
-                name: להוריד תריסים
-              - entity: input_number.shabbat_shutter_position
-                name: לגובה
-              - entity: input_boolean.shabbat_lights_on
-                name: להדליק אורות שבת
-      - type: grid
-        cards:
-          - type: heading
-            heading: לוח זמנים בשבת
-            icon: mdi:clock-outline
-          - type: entities
-            title: תאורה
-            show_header_toggle: false
-            entities:
-              - entity: input_boolean.shabbat_lights_off_night
-                name: לכבות בלילה
-              - entity: input_datetime.shabbat_lights_off_time
-                name: בשעה
-              - entity: input_boolean.shabbat_lights_on_morning
-                name: להדליק בבוקר
-              - entity: input_datetime.shabbat_lights_on_time
-                name: בשעה
-          - type: entities
-            title: מזגנים
-            show_header_toggle: false
-            entities:
-              - entity: input_boolean.shabbat_ac_schedule
-                name: לפי לוח זמנים
-              - entity: input_select.shabbat_ac_mode
-                name: מצב
-              - entity: input_number.shabbat_ac_temperature
-                name: טמפרטורה
-              - entity: input_datetime.shabbat_ac_on_time
-                name: הפעלה בשעה
-              - entity: input_datetime.shabbat_ac_off_time
-                name: כיבוי בשעה
-          - type: entities
-            title: דוד
-            show_header_toggle: false
-            entities:
-              - entity: input_boolean.shabbat_boiler_motzash
-                name: לקראת מוצאי שבת
-              - entity: input_datetime.shabbat_boiler_time
-                name: בשעה
+            grid_options: { columns: 12 }
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.shabbat_lights_off_night
+                name: כיבוי אורות
+                icon: mdi:lightbulb-off-outline
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.shabbat_menu_lights_off
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.shabbat_lights_on_morning
+                name: הדלקת אורות
+                icon: mdi:lightbulb-on-outline
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.shabbat_menu_lights_on
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: conditional
+            grid_options: { columns: full }
+            conditions:
+              - { condition: state, entity: input_boolean.shabbat_menu_lights_off, state: "on" }
+            card:
+              type: vertical-stack
+              cards:
+                - type: entities
+                  show_header_toggle: false
+                  entities:
+                    - entity: input_datetime.shabbat_lights_off_time
+                      name: לכבות בשעה
+                - type: horizontal-stack
+                  cards:
+                  - type: entities
+                    show_header_toggle: false
+                    entities:
+                      - { type: section, label: 'סלון ופינת אוכל' }
+                      - { entity: input_boolean.shabbat_off_living_room, name: 'סלון' }
+                      - { entity: input_boolean.shabbat_off_dining, name: 'פינת אוכל' }
+                      - { type: section, label: 'מטבח' }
+                      - { entity: input_boolean.shabbat_off_kitchen, name: 'מטבח' }
+                      - { type: section, label: 'ממ"ד' }
+                      - { entity: input_boolean.shabbat_off_mamad, name: 'ממ"ד' }
+                  - type: entities
+                    show_header_toggle: false
+                    entities:
+                      - { type: section, label: 'פרוזדור ושירותים' }
+                      - { entity: input_boolean.shabbat_off_hallway, name: 'פרוזדור' }
+                      - { entity: input_boolean.shabbat_off_guest_toilet, name: 'שירותים' }
+                      - { entity: input_boolean.shabbat_off_main_bathroom, name: 'שירותים ראשי' }
+                      - { entity: input_boolean.shabbat_off_laundry, name: 'חדר כביסה' }
+                      - { type: section, label: 'החדר של שוהם' }
+                      - { entity: input_boolean.shabbat_off_bedroom, name: 'החדר של שוהם' }
+                  - type: entities
+                    show_header_toggle: false
+                    entities:
+                      - { type: section, label: 'יחידת הורים' }
+                      - { entity: input_boolean.shabbat_off_parents_bedroom, name: 'חדר שינה הורים' }
+                      - { entity: input_boolean.shabbat_off_parents_bathroom, name: 'שירותים הורים' }
+                      - { type: section, label: 'חוץ' }
+                      - { entity: input_boolean.shabbat_off_garden, name: 'גינה' }
+                      - { entity: input_boolean.shabbat_off_sun_balcony, name: 'מרפסת שמש' }
+          - type: conditional
+            grid_options: { columns: full }
+            conditions:
+              - { condition: state, entity: input_boolean.shabbat_menu_lights_on, state: "on" }
+            card:
+              type: vertical-stack
+              cards:
+                - type: entities
+                  show_header_toggle: false
+                  entities:
+                    - entity: input_datetime.shabbat_lights_on_time
+                      name: להדליק בשעה
+                - type: horizontal-stack
+                  cards:
+                  - type: entities
+                    show_header_toggle: false
+                    entities:
+                      - { type: section, label: 'סלון ופינת אוכל' }
+                      - { entity: input_boolean.shabbat_on_living_room, name: 'סלון' }
+                      - { entity: input_boolean.shabbat_on_dining, name: 'פינת אוכל' }
+                      - { type: section, label: 'מטבח' }
+                      - { entity: input_boolean.shabbat_on_kitchen, name: 'מטבח' }
+                      - { type: section, label: 'ממ"ד' }
+                      - { entity: input_boolean.shabbat_on_mamad, name: 'ממ"ד' }
+                  - type: entities
+                    show_header_toggle: false
+                    entities:
+                      - { type: section, label: 'פרוזדור ושירותים' }
+                      - { entity: input_boolean.shabbat_on_hallway, name: 'פרוזדור' }
+                      - { entity: input_boolean.shabbat_on_guest_toilet, name: 'שירותים' }
+                      - { entity: input_boolean.shabbat_on_main_bathroom, name: 'שירותים ראשי' }
+                      - { entity: input_boolean.shabbat_on_laundry, name: 'חדר כביסה' }
+                      - { type: section, label: 'החדר של שוהם' }
+                      - { entity: input_boolean.shabbat_on_bedroom, name: 'החדר של שוהם' }
+                  - type: entities
+                    show_header_toggle: false
+                    entities:
+                      - { type: section, label: 'יחידת הורים' }
+                      - { entity: input_boolean.shabbat_on_parents_bedroom, name: 'חדר שינה הורים' }
+                      - { entity: input_boolean.shabbat_on_parents_bathroom, name: 'שירותים הורים' }
+                      - { type: section, label: 'חוץ' }
+                      - { entity: input_boolean.shabbat_on_garden, name: 'גינה' }
+                      - { entity: input_boolean.shabbat_on_sun_balcony, name: 'מרפסת שמש' }
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.shabbat_boiler_motzash
+                name: דוד
+                icon: mdi:water-boiler
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.shabbat_menu_boiler
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.shabbat_ac_schedule
+                name: מזגן מרכזי
+                icon: mdi:air-conditioner
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.shabbat_menu_ac
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: conditional
+            grid_options: { columns: full }
+            conditions:
+              - { condition: state, entity: input_boolean.shabbat_menu_boiler, state: "on" }
+            card:
+              type: entities
+              show_header_toggle: false
+              entities:
+                - entity: input_datetime.shabbat_boiler_time
+                  name: להדליק בשעה
+                - entity: input_number.shabbat_boiler_minutes
+                  name: למשך
+          - type: conditional
+            grid_options: { columns: full }
+            conditions:
+              - { condition: state, entity: input_boolean.shabbat_menu_ac, state: "on" }
+            card:
+              type: entities
+              show_header_toggle: false
+              entities:
+                - entity: input_select.shabbat_ac_mode
+                  name: מצב
+                - entity: input_number.shabbat_ac_temperature
+                  name: טמפרטורה
+                - entity: input_datetime.shabbat_ac_on_time
+                  name: להפעיל בשעה
+                - entity: input_datetime.shabbat_ac_off_time
+                  name: לכבות בשעה
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.shabbat_shutter_open
+                name: תריס סלון
+                icon: mdi:window-shutter-open
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.shabbat_menu_shutter
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: tile
+            entity: calendar.jewish_calendar_yearly_events
+            name: המועד הבא
+            icon: mdi:star-david
+            state_content: [message, start_time]
+            grid_options: { columns: 12 }
+          - type: conditional
+            grid_options: { columns: full }
+            conditions:
+              - { condition: state, entity: input_boolean.shabbat_menu_shutter, state: "on" }
+            card:
+              type: entities
+              show_header_toggle: false
+              entities:
+                - entity: input_datetime.shabbat_shutter_open_time
+                  name: לפתוח בשעה
   - title: אוטומציות
     path: automations
     icon: mdi:robot-happy

@@ -39,10 +39,12 @@ script:
     alias: "דוד לזמן קצוב"
     icon: mdi:water-boiler
     mode: restart
+    fields:
+      minutes: { description: "משך בדקות (ברירת מחדל: משך הפעלת דוד)" }
     sequence:
       - action: switch.turn_on
         target: { entity_id: switch.boiler }
-      - delay: { minutes: "{{ states('input_number.boiler_duration_minutes') | int(40) }}" }
+      - delay: { minutes: "{{ minutes | default(states('input_number.boiler_duration_minutes')) | int(40) }}" }
       - action: switch.turn_off
         target: { entity_id: switch.boiler }
 

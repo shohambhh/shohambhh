@@ -1,55 +1,86 @@
 # ============================================================
 #  שבת וחגים – מצב שבת אוטומטי לפי Jewish Calendar
-#  כל ההגדרות נערכות מהדשבורד (לשונית "שבת"). כל פעולה ניתנת לכיבוי.
-#  ⚠ הפרטים המדויקים עוד לא נקבעו סופית – אלה ברירות מחדל לעריכה.
+#  כל ההגדרות נערכות מהדשבורד (לשונית "שבת"). לכל תזמון יש מתג הפעלה
+#  ותפריט (חץ) עם השעה והבחירות שלו.
+#   - כיבוי אורות בשעה X / הדלקת אורות בשעה Y – בוחרים מנורות לפי חדרים
+#   - דוד בשבת (לפי עונה) – שעה ומשך
+#   - מזגן מרכזי – מצב, טמפרטורה, שעת הפעלה ושעת כיבוי
+#   - תריס סלון – שעת פתיחה
+#  כל התזמונים פועלים רק כשמצב שבת דלוק.
 # ============================================================
 
 input_boolean:
-  shabbat_mode:              { name: "מצב שבת",                    icon: mdi:candle }
-  shabbat_auto:              { name: "מצב שבת אוטומטי",            icon: mdi:calendar-star }
-  shabbat_boiler_before:     { name: "דוד לפני כניסת שבת",         icon: mdi:water-boiler }
-  shabbat_close_shutters:    { name: "תריסים בכניסת שבת",          icon: mdi:window-shutter }
-  shabbat_lights_on:         { name: "אורות שבת בכניסה",           icon: mdi:lightbulb-group }
-  shabbat_lights_off_night:  { name: "כיבוי אורות שבת בלילה",      icon: mdi:lightbulb-off }
-  shabbat_lights_on_morning: { name: "הדלקת אורות שבת בבוקר",      icon: mdi:weather-sunset-up }
-  shabbat_ac_schedule:       { name: "מזגנים לפי לוח זמנים בשבת",  icon: mdi:air-conditioner }
-  shabbat_boiler_motzash:    { name: "דוד לקראת מוצאי שבת",        icon: mdi:shower-head }
+  shabbat_mode:              { name: "מצב שבת",              icon: mdi:candle }
+  shabbat_auto:              { name: "מצב שבת אוטומטי",      icon: mdi:calendar-star }
+  # מתגי הפעלה לכל תזמון
+  shabbat_lights_off_night:  { name: "כיבוי אורות בשבת",     icon: mdi:lightbulb-off-outline }
+  shabbat_lights_on_morning: { name: "הדלקת אורות בשבת",     icon: mdi:lightbulb-on-outline }
+  shabbat_boiler_motzash:    { name: "דוד בשבת",             icon: mdi:water-boiler }
+  shabbat_ac_schedule:       { name: "מזגן מרכזי בשבת",      icon: mdi:air-conditioner }
+  shabbat_shutter_open:      { name: "פתיחת תריס סלון בשבת", icon: mdi:window-shutter-open }
+  # תפריטים (החץ ליד כל תזמון) – רק לתצוגה
+  shabbat_menu_lights_off:   { name: "תפריט כיבוי אורות",    icon: mdi:chevron-down }
+  shabbat_menu_lights_on:    { name: "תפריט הדלקת אורות",    icon: mdi:chevron-down }
+  shabbat_menu_boiler:       { name: "תפריט דוד",            icon: mdi:chevron-down }
+  shabbat_menu_ac:           { name: "תפריט מזגן",           icon: mdi:chevron-down }
+  shabbat_menu_shutter:      { name: "תפריט תריס",           icon: mdi:chevron-down }
+  # אילו מנורות לכבות (off) ואילו להדליק (on) – לפי חדרים
+  shabbat_off_living_room:      { name: "סלון",              icon: mdi:sofa }
+  shabbat_off_dining:           { name: "פינת אוכל",         icon: mdi:chandelier }
+  shabbat_off_kitchen:          { name: "מטבח",              icon: mdi:ceiling-light }
+  shabbat_off_hallway:          { name: "פרוזדור",           icon: mdi:ceiling-light }
+  shabbat_off_guest_toilet:     { name: "שירותים",           icon: mdi:toilet }
+  shabbat_off_main_bathroom:    { name: "שירותים ראשי",      icon: mdi:shower }
+  shabbat_off_laundry:          { name: "חדר כביסה",         icon: mdi:washing-machine }
+  shabbat_off_parents_bedroom:  { name: "חדר שינה הורים",    icon: mdi:bed-king }
+  shabbat_off_parents_bathroom: { name: "שירותים הורים",     icon: mdi:bathtub }
+  shabbat_off_bedroom:          { name: "החדר של שוהם",      icon: mdi:bed }
+  shabbat_off_mamad:            { name: "ממ\"ד",             icon: mdi:shield-home }
+  shabbat_off_garden:           { name: "גינה",              icon: mdi:flower }
+  shabbat_off_sun_balcony:      { name: "מרפסת שמש",         icon: mdi:balcony }
+  shabbat_on_living_room:       { name: "סלון",              icon: mdi:sofa }
+  shabbat_on_dining:            { name: "פינת אוכל",         icon: mdi:chandelier }
+  shabbat_on_kitchen:           { name: "מטבח",              icon: mdi:ceiling-light }
+  shabbat_on_hallway:           { name: "פרוזדור",           icon: mdi:ceiling-light }
+  shabbat_on_guest_toilet:      { name: "שירותים",           icon: mdi:toilet }
+  shabbat_on_main_bathroom:     { name: "שירותים ראשי",      icon: mdi:shower }
+  shabbat_on_laundry:           { name: "חדר כביסה",         icon: mdi:washing-machine }
+  shabbat_on_parents_bedroom:   { name: "חדר שינה הורים",    icon: mdi:bed-king }
+  shabbat_on_parents_bathroom:  { name: "שירותים הורים",     icon: mdi:bathtub }
+  shabbat_on_bedroom:           { name: "החדר של שוהם",      icon: mdi:bed }
+  shabbat_on_mamad:             { name: "ממ\"ד",             icon: mdi:shield-home }
+  shabbat_on_garden:            { name: "גינה",              icon: mdi:flower }
+  shabbat_on_sun_balcony:       { name: "מרפסת שמש",         icon: mdi:balcony }
 
 input_number:
-  shabbat_prep_minutes:
-    name: "דקות לפני הדלקת נרות"
-    icon: mdi:timer-sand
-    min: 0
-    max: 240
-    step: 5
-    unit_of_measurement: "דק'"
-  shabbat_shutter_position:
-    name: "גובה תריסים בשבת"
-    icon: mdi:window-shutter
-    min: 0
-    max: 100
-    step: 5
-    unit_of_measurement: "%"
   shabbat_ac_temperature:
-    name: "טמפרטורת מזגנים בשבת"
+    name: "טמפרטורה"
     icon: mdi:thermometer
     min: 16
     max: 30
     step: 1
     unit_of_measurement: "°C"
+  shabbat_boiler_minutes:
+    name: "משך הפעלת הדוד"
+    icon: mdi:timer-outline
+    min: 10
+    max: 120
+    step: 5
+    unit_of_measurement: "דק'"
 
 input_select:
   shabbat_ac_mode:
-    name: "מצב מזגנים בשבת"
+    name: "מצב"
     icon: mdi:snowflake-thermometer
-    options: [cool, heat]
+    options: ["קירור", "חימום", "ייבוש", "מאוורר", "אוטומטי"]
 
 input_datetime:
-  shabbat_lights_off_time:  { name: "כיבוי אורות שבת",       has_date: false, has_time: true }
-  shabbat_lights_on_time:   { name: "הדלקת אורות בבוקר",     has_date: false, has_time: true }
-  shabbat_ac_on_time:       { name: "הפעלת מזגנים בשבת",     has_date: false, has_time: true }
-  shabbat_ac_off_time:      { name: "כיבוי מזגנים בשבת",     has_date: false, has_time: true }
-  shabbat_boiler_time:      { name: "דוד בשבת אחה\"צ",       has_date: false, has_time: true }
+  shabbat_lights_off_time:     { name: "שעת כיבוי",   has_date: false, has_time: true }
+  shabbat_lights_on_time:      { name: "שעת הדלקה",   has_date: false, has_time: true }
+  shabbat_ac_on_time:          { name: "שעת הפעלה",   has_date: false, has_time: true }
+  shabbat_ac_off_time:         { name: "שעת כיבוי",   has_date: false, has_time: true }
+  shabbat_boiler_time:         { name: "שעת הדלקה",   has_date: false, has_time: true }
+  shabbat_shutter_open_time:   { name: "שעת פתיחה",   has_date: false, has_time: true }
 
 script:
   shabbat_start:
@@ -61,21 +92,7 @@ script:
         target: { entity_id: input_boolean.shabbat_mode }
       - action: switch.turn_off
         target: { entity_id: switch.boiler }
-      - if:
-          - condition: state
-            entity_id: input_boolean.shabbat_close_shutters
-            state: "on"
-        then:
-          - action: cover.set_cover_position
-            target: { entity_id: group.all_shutters }
-            data: { position: "{{ states('input_number.shabbat_shutter_position') | int(20) }}" }
-      - if:
-          - condition: state
-            entity_id: input_boolean.shabbat_lights_on
-            state: "on"
-        then:
-          - action: light.turn_on
-            target: { entity_id: group.shabbat_lights }
+        continue_on_error: true
 
   shabbat_end:
     alias: "צאת שבת"
@@ -86,31 +103,10 @@ script:
         target: { entity_id: input_boolean.shabbat_mode }
       - action: light.turn_on
         target: { entity_id: [light.living_room, light.kitchen] }
+        continue_on_error: true
 
 automation:
-  - id: shabbat_prep
-    alias: "Shabbat - Boiler Before Candle Lighting"
-    description: "מדליק דוד X דקות לפני הדלקת נרות"
-    mode: single
-    triggers:
-      - trigger: template
-        value_template: >
-          {% set c = states('sensor.candle_lighting') %}
-          {% if c in ['unknown', 'unavailable', 'none', ''] %}false{% else %}
-            {% set c = as_datetime(c) %}
-            {{ c - timedelta(minutes=states('input_number.shabbat_prep_minutes') | int(60)) <= now() < c }}
-          {% endif %}
-    conditions:
-      - condition: state
-        entity_id: input_boolean.shabbat_auto
-        state: "on"
-      - condition: state
-        entity_id: input_boolean.shabbat_boiler_before
-        state: "on"
-    actions:
-      - action: script.turn_on
-        target: { entity_id: script.boiler_timer }
-
+  # ---- מצב שבת נכנס ויוצא לבד, לפי Jewish Calendar (גם בחגים) ----
   - id: shabbat_start
     alias: "Shabbat - Start"
     description: "כניסת שבת/חג – מפעיל מצב שבת"
@@ -119,16 +115,25 @@ automation:
       - trigger: state
         entity_id: binary_sensor.shabbat_or_holiday
         to: "on"
+      # אם HA הופעל מחדש באמצע שבת
+      - trigger: homeassistant
+        event: start
     conditions:
       - condition: state
         entity_id: input_boolean.shabbat_auto
         state: "on"
+      - condition: state
+        entity_id: binary_sensor.shabbat_or_holiday
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.shabbat_mode
+        state: "off"
     actions:
       - action: script.shabbat_start
 
   - id: shabbat_end
     alias: "Shabbat - End"
-    description: "צאת שבת/חג – מכבה מצב שבת ומדליק אור"
+    description: "צאת שבת/חג – מכבה מצב שבת"
     mode: single
     triggers:
       - trigger: state
@@ -142,9 +147,10 @@ automation:
     actions:
       - action: script.shabbat_end
 
+  # ---- התזמונים בשבת ----
   - id: shabbat_schedule
     alias: "Shabbat - Schedule"
-    description: "לוח הזמנים בשבת: אורות, מזגנים ודוד – לפי השעות שנקבעו"
+    description: "תזמוני שבת: אורות, דוד, מזגן מרכזי ותריס סלון – לפי מה שנבחר בדשבורד"
     mode: queued
     triggers:
       - trigger: time
@@ -162,10 +168,27 @@ automation:
       - trigger: time
         at: input_datetime.shabbat_boiler_time
         id: boiler
+      - trigger: time
+        at: input_datetime.shabbat_shutter_open_time
+        id: shutter
     conditions:
       - condition: state
         entity_id: input_boolean.shabbat_mode
         state: "on"
+    variables:
+      rooms: [living_room, dining, kitchen, hallway, guest_toilet, main_bathroom, laundry,
+              parents_bedroom, parents_bathroom, bedroom, mamad, garden, sun_balcony]
+      lights_off: >-
+        {%- set ns = namespace(l=[]) -%}
+        {%- for r in rooms if is_state('input_boolean.shabbat_off_' ~ r, 'on') -%}{%- set ns.l = ns.l + ['light.' ~ r] -%}{%- endfor -%}
+        {{ ns.l }}
+      lights_on: >-
+        {%- set ns = namespace(l=[]) -%}
+        {%- for r in rooms if is_state('input_boolean.shabbat_on_' ~ r, 'on') -%}{%- set ns.l = ns.l + ['light.' ~ r] -%}{%- endfor -%}
+        {{ ns.l }}
+      ac_mode: >-
+        {{ {'קירור': 'cool', 'חימום': 'heat', 'ייבוש': 'dry', 'מאוורר': 'fan_only', 'אוטומטי': 'auto'}
+           .get(states('input_select.shabbat_ac_mode'), 'cool') }}
     actions:
       - choose:
           - conditions:
@@ -174,18 +197,24 @@ automation:
               - condition: state
                 entity_id: input_boolean.shabbat_lights_off_night
                 state: "on"
+              - condition: template
+                value_template: "{{ lights_off | count > 0 }}"
             sequence:
               - action: light.turn_off
-                target: { entity_id: group.shabbat_lights }
+                target: { entity_id: "{{ lights_off }}" }
+                continue_on_error: true
           - conditions:
               - condition: trigger
                 id: lights_on
               - condition: state
                 entity_id: input_boolean.shabbat_lights_on_morning
                 state: "on"
+              - condition: template
+                value_template: "{{ lights_on | count > 0 }}"
             sequence:
               - action: light.turn_on
-                target: { entity_id: group.shabbat_lights }
+                target: { entity_id: "{{ lights_on }}" }
+                continue_on_error: true
           - conditions:
               - condition: trigger
                 id: ac_on
@@ -194,11 +223,11 @@ automation:
                 state: "on"
             sequence:
               - action: climate.set_hvac_mode
-                target: { entity_id: group.all_ac }
-                data: { hvac_mode: "{{ states('input_select.shabbat_ac_mode') }}" }
+                target: { entity_id: climate.ac_central }
+                data: { hvac_mode: "{{ ac_mode }}" }
                 continue_on_error: true
               - action: climate.set_temperature
-                target: { entity_id: group.all_ac }
+                target: { entity_id: climate.ac_central }
                 data: { temperature: "{{ states('input_number.shabbat_ac_temperature') | int(24) }}" }
                 continue_on_error: true
           - conditions:
@@ -209,7 +238,7 @@ automation:
                 state: "on"
             sequence:
               - action: climate.turn_off
-                target: { entity_id: group.all_ac }
+                target: { entity_id: climate.ac_central }
           - conditions:
               - condition: trigger
                 id: boiler
@@ -219,3 +248,15 @@ automation:
             sequence:
               - action: script.turn_on
                 target: { entity_id: script.boiler_timer }
+                data:
+                  variables:
+                    minutes: "{{ states('input_number.shabbat_boiler_minutes') | int(40) }}"
+          - conditions:
+              - condition: trigger
+                id: shutter
+              - condition: state
+                entity_id: input_boolean.shabbat_shutter_open
+                state: "on"
+            sequence:
+              - action: cover.open_cover
+                target: { entity_id: cover.living_room_shutter }
