@@ -1909,13 +1909,15 @@ views:
           - type: tile
             entity: sensor.tablet_battery_level
             name: סוללת טאבלט
-            grid_options: { columns: 6 }
+            vertical: true
+            grid_options: { columns: 6, rows: 2 }
           - type: tile
             entity: switch.tablet_charger
             name: מטען
             icon: mdi:power-plug-battery
             tap_action: { action: toggle }
-            grid_options: { columns: 6 }
+            vertical: true
+            grid_options: { columns: 6, rows: 2 }
             card_mod: *anim_light
           - type: entities
             title: טעינה חכמה
