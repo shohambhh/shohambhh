@@ -38,12 +38,6 @@ automation:
         target: { entity_id: input_number.shabbat_ac_temperature }
         data: { value: 24 }
       - action: input_number.set_value
-        target: { entity_id: input_number.away_delay_minutes }
-        data: { value: 3 }
-      - action: input_number.set_value
-        target: { entity_id: input_number.good_morning_shutter_position }
-        data: { value: 70 }
-      - action: input_number.set_value
         target: { entity_id: input_number.boiler_duration_minutes }
         data: { value: 40 }
       - action: input_number.set_value
@@ -95,12 +89,6 @@ automation:
             - input_boolean.shabbat_on_living_room
             - input_boolean.shabbat_on_kitchen
       - action: input_datetime.set_datetime
-        target: { entity_id: input_datetime.good_night_time }
-        data: { time: "23:00:00" }
-      - action: input_datetime.set_datetime
-        target: { entity_id: input_datetime.good_morning_time }
-        data: { time: "06:45:00" }
-      - action: input_datetime.set_datetime
         target: { entity_id: input_datetime.boiler_slot1_time }
         data: { time: "06:00:00" }
       - action: input_datetime.set_datetime
@@ -119,7 +107,6 @@ automation:
             - input_boolean.good_night_close_shutters
             - input_boolean.good_night_ac_off
             - input_boolean.good_morning_open_shutters
-            - input_boolean.good_morning_kitchen_light
       - action: input_number.set_value
         target: { entity_id: input_number.demo_grid_voltage_multiplier }
         data: { value: 1000 }
@@ -143,5 +130,52 @@ automation:
         data: { value: 3 }
       - action: input_boolean.turn_on
         target: { entity_id: [input_boolean.demo_grid_auto_reclose, input_boolean.demo_grid_breaker] }
+      # שגרות: ברירות מחדל כמו שהיו קודם (לילה טוב/יציאה – כל האורות, בוקר – מטבח, הגעה – פרוזדור וסלון)
+      - action: input_number.set_value
+        target: { entity_id: [input_number.good_night_light_delay, input_number.away_light_delay] }
+        data: { value: 30 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.arrive_ac_temperature }
+        data: { value: 24 }
+      - action: input_boolean.turn_on
+        target:
+          entity_id:
+            - input_boolean.good_night_lights
+            - input_boolean.good_morning_lights
+            - input_boolean.gm_light_kitchen
+            - input_boolean.arrive_light_hallway
+            - input_boolean.arrive_light_living_room
+            - input_boolean.gn_shutter_living_room
+            - input_boolean.gn_shutter_parents
+            - input_boolean.gn_shutter_bedroom
+            - input_boolean.gm_shutter_living_room
+            - input_boolean.gm_shutter_parents
+            - input_boolean.gm_shutter_bedroom
+            - input_boolean.gn_light_living_room
+            - input_boolean.gn_light_dining
+            - input_boolean.gn_light_kitchen
+            - input_boolean.gn_light_hallway
+            - input_boolean.gn_light_guest_toilet
+            - input_boolean.gn_light_main_bathroom
+            - input_boolean.gn_light_laundry
+            - input_boolean.gn_light_parents_bedroom
+            - input_boolean.gn_light_parents_bathroom
+            - input_boolean.gn_light_bedroom
+            - input_boolean.gn_light_mamad
+            - input_boolean.gn_light_garden
+            - input_boolean.gn_light_sun_balcony
+            - input_boolean.away_light_living_room
+            - input_boolean.away_light_dining
+            - input_boolean.away_light_kitchen
+            - input_boolean.away_light_hallway
+            - input_boolean.away_light_guest_toilet
+            - input_boolean.away_light_main_bathroom
+            - input_boolean.away_light_laundry
+            - input_boolean.away_light_parents_bedroom
+            - input_boolean.away_light_parents_bathroom
+            - input_boolean.away_light_bedroom
+            - input_boolean.away_light_mamad
+            - input_boolean.away_light_garden
+            - input_boolean.away_light_sun_balcony
       - action: input_boolean.turn_on
         target: { entity_id: input_boolean.defaults_applied }

@@ -1451,100 +1451,456 @@ views:
     path: automations
     icon: mdi:robot-happy
     type: sections
-    max_columns: 4
-    dense_section_placement: true
+    max_columns: 3
+    dense_section_placement: false
     sections:
       - type: grid
         cards:
           - type: heading
-            heading: יציאה וכניסה
-            icon: mdi:home-account
-          - type: entities
-            title: כשכולם יוצאים
-            show_header_toggle: false
-            entities:
-              - entity: input_number.away_delay_minutes
-                name: להמתין
-              - entity: input_boolean.away_lights_off
-                name: לכבות אורות
-              - entity: input_boolean.away_ac_off
-                name: לכבות מזגנים
-              - entity: input_boolean.away_boiler_off
-                name: לכבות דוד ותנורים
-              - entity: input_boolean.away_close_shutters
-                name: לסגור תריסים
-          - type: entities
-            title: כשהראשון מגיע
-            show_header_toggle: false
-            entities:
-              - entity: input_boolean.arrive_lights
-                name: אור בפרוזדור ובסלון (בחושך)
-              - entity: input_boolean.arrive_open_shutter
-                name: לפתוח תריס סלון (ביום)
-              - entity: input_boolean.arrive_ac_on
-                name: להפעיל מזגן מרכזי
-      - type: grid
-        cards:
-          - type: heading
-            heading: לילה טוב ובוקר טוב
+            heading: לילה טוב
             icon: mdi:weather-night
-          - type: entities
-            title: לילה טוב 🌙
-            show_header_toggle: false
-            entities:
-              - entity: input_boolean.good_night_auto
-                name: אוטומטי
-              - entity: input_datetime.good_night_time
-                name: בשעה
-              - entity: input_boolean.good_night_close_shutters
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.good_night_lights
+                name: לכבות אורות
+                icon: mdi:lightbulb-off-outline
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.routine_menu_gn_lights
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: conditional
+            grid_options: { columns: 12 }
+            conditions:
+              - { condition: state, entity: input_boolean.routine_menu_gn_lights, state: "on" }
+            card:
+              type: vertical-stack
+              cards:
+                - type: entities
+                  show_header_toggle: false
+                  title: אילו אורות לכבות
+                  entities:
+                    - { type: section, label: 'סלון ופינת אוכל' }
+                    - { entity: input_boolean.gn_light_living_room, name: 'סלון' }
+                    - { entity: input_boolean.gn_light_dining, name: 'פינת אוכל' }
+                    - { type: section, label: 'מטבח' }
+                    - { entity: input_boolean.gn_light_kitchen, name: 'מטבח' }
+                    - { type: section, label: 'פרוזדור ושירותים' }
+                    - { entity: input_boolean.gn_light_hallway, name: 'פרוזדור' }
+                    - { entity: input_boolean.gn_light_guest_toilet, name: 'שירותים' }
+                    - { entity: input_boolean.gn_light_main_bathroom, name: 'שירותים ראשי' }
+                    - { entity: input_boolean.gn_light_laundry, name: 'חדר כביסה' }
+                    - { type: section, label: 'יחידת הורים' }
+                    - { entity: input_boolean.gn_light_parents_bedroom, name: 'חדר שינה הורים' }
+                    - { entity: input_boolean.gn_light_parents_bathroom, name: 'שירותים הורים' }
+                    - { type: section, label: 'החדר של שוהם' }
+                    - { entity: input_boolean.gn_light_bedroom, name: 'החדר של שוהם' }
+                    - { type: section, label: 'ממ"ד' }
+                    - { entity: input_boolean.gn_light_mamad, name: 'ממ"ד' }
+                    - { type: section, label: 'חוץ' }
+                    - { entity: input_boolean.gn_light_garden, name: 'גינה' }
+                    - { entity: input_boolean.gn_light_sun_balcony, name: 'מרפסת שמש' }
+                - type: entities
+                  title: בהשהיה (לפי התור)
+                  show_header_toggle: false
+                  entities:
+                    - entity: input_number.good_night_light_delay
+                      name: השהיה לכל מנורה מסומנת
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_living_room, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_living_room, name: '⏱ סלון' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_dining, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_dining, name: '⏱ פינת אוכל' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_kitchen, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_kitchen, name: '⏱ מטבח' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_hallway, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_hallway, name: '⏱ פרוזדור' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_guest_toilet, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_guest_toilet, name: '⏱ שירותים' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_main_bathroom, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_main_bathroom, name: '⏱ שירותים ראשי' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_laundry, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_laundry, name: '⏱ חדר כביסה' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_parents_bedroom, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_parents_bedroom, name: '⏱ חדר שינה הורים' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_parents_bathroom, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_parents_bathroom, name: '⏱ שירותים הורים' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_bedroom, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_bedroom, name: '⏱ החדר של שוהם' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_mamad, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_mamad, name: '⏱ ממ"ד' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_garden, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_garden, name: '⏱ גינה' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.gn_light_sun_balcony, state: "on" } ]
+                      row: { entity: input_boolean.gn_delay_sun_balcony, name: '⏱ מרפסת שמש' }
+                - type: markdown
+                  content: >-
+                    {%- set names = {'living_room': 'סלון', 'dining': 'פינת אוכל', 'kitchen': 'מטבח', 'hallway': 'פרוזדור', 'guest_toilet': 'שירותים', 'main_bathroom': 'שירותים ראשי', 'laundry': 'חדר כביסה', 'parents_bedroom': 'חדר שינה הורים', 'parents_bathroom': 'שירותים הורים', 'bedroom': 'החדר של שוהם', 'mamad': 'ממ"ד', 'garden': 'גינה', 'sun_balcony': 'מרפסת שמש'} -%}
+                    {%- set sel = states('input_text.good_night_light_order').split(',') | map('trim') | reject('eq', '') | list -%}
+                    {%- set ns = namespace(l=[]) -%}
+                    {%- for k in sel if is_state('input_boolean.gn_light_' ~ k, 'on') -%}{%- set ns.l = ns.l + [k] -%}{%- endfor -%}
+                    {%- for k in names if is_state('input_boolean.gn_light_' ~ k, 'on') and k not in ns.l -%}{%- set ns.l = ns.l + [k] -%}{%- endfor -%}
+                    **סדר הכיבוי:** {% for k in ns.l %}{{ loop.index }}. {{ names[k] }}{% if is_state('input_boolean.gn_delay_' ~ k, 'on') %} ⏱{% endif %}{% if not loop.last %} ← {% endif %}{% else %}לא נבחרו אורות{% endfor %}<br>
+                    <small>הסדר = הסדר שבו סימנת. ⏱ = נכבית {{ states('input_number.good_night_light_delay') | int }} שנ' אחרי הקודמת; השאר – מיד בתורן.</small>
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.good_night_close_shutters
                 name: לסגור תריסים
-              - entity: input_boolean.good_night_ac_off
-                name: לכבות מזגן מרכזי
-          - type: entities
-            title: בוקר טוב ☀️
-            show_header_toggle: false
-            entities:
-              - entity: input_boolean.good_morning_auto
-                name: אוטומטי (א'-ה')
-              - entity: input_boolean.good_morning_friday
-                name: גם בשישי
-              - entity: input_datetime.good_morning_time
-                name: בשעה
-              - entity: input_boolean.good_morning_open_shutters
+                icon: mdi:window-shutter
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.routine_menu_gn_shutters
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: conditional
+            grid_options: { columns: 12 }
+            conditions:
+              - { condition: state, entity: input_boolean.routine_menu_gn_shutters, state: "on" }
+            card:
+              type: entities
+              title: אילו תריסים לסגור
+              show_header_toggle: false
+              entities:
+                - { entity: input_boolean.gn_shutter_living_room, name: תריס סלון }
+                - { entity: input_boolean.gn_shutter_parents, name: תריס חדר הורים }
+                - { entity: input_boolean.gn_shutter_bedroom, name: תריס החדר של שוהם }
+          - type: tile
+            entity: input_boolean.good_night_ac_off
+            name: לכבות מזגן מרכזי
+            icon: mdi:air-conditioner
+            tap_action: { action: toggle }
+            icon_tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+          - type: heading
+            heading: בוקר טוב
+            icon: mdi:weather-sunny
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.good_morning_lights
+                name: להדליק אורות
+                icon: mdi:lightbulb-on-outline
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.routine_menu_gm_lights
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: conditional
+            grid_options: { columns: 12 }
+            conditions:
+              - { condition: state, entity: input_boolean.routine_menu_gm_lights, state: "on" }
+            card:
+              type: entities
+              show_header_toggle: false
+              title: אילו אורות להדליק
+              entities:
+                - { type: section, label: 'סלון ופינת אוכל' }
+                - { entity: input_boolean.gm_light_living_room, name: 'סלון' }
+                - { entity: input_boolean.gm_light_dining, name: 'פינת אוכל' }
+                - { type: section, label: 'מטבח' }
+                - { entity: input_boolean.gm_light_kitchen, name: 'מטבח' }
+                - { type: section, label: 'פרוזדור ושירותים' }
+                - { entity: input_boolean.gm_light_hallway, name: 'פרוזדור' }
+                - { entity: input_boolean.gm_light_guest_toilet, name: 'שירותים' }
+                - { entity: input_boolean.gm_light_main_bathroom, name: 'שירותים ראשי' }
+                - { entity: input_boolean.gm_light_laundry, name: 'חדר כביסה' }
+                - { type: section, label: 'יחידת הורים' }
+                - { entity: input_boolean.gm_light_parents_bedroom, name: 'חדר שינה הורים' }
+                - { entity: input_boolean.gm_light_parents_bathroom, name: 'שירותים הורים' }
+                - { type: section, label: 'החדר של שוהם' }
+                - { entity: input_boolean.gm_light_bedroom, name: 'החדר של שוהם' }
+                - { type: section, label: 'ממ"ד' }
+                - { entity: input_boolean.gm_light_mamad, name: 'ממ"ד' }
+                - { type: section, label: 'חוץ' }
+                - { entity: input_boolean.gm_light_garden, name: 'גינה' }
+                - { entity: input_boolean.gm_light_sun_balcony, name: 'מרפסת שמש' }
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.good_morning_open_shutters
                 name: לפתוח תריסים
-              - entity: input_number.good_morning_shutter_position
-                name: לגובה
-              - entity: input_boolean.good_morning_kitchen_light
-                name: אור במטבח
-              - entity: input_boolean.good_morning_boiler
-                name: להדליק דוד
+                icon: mdi:window-shutter-open
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.routine_menu_gm_shutters
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: conditional
+            grid_options: { columns: 12 }
+            conditions:
+              - { condition: state, entity: input_boolean.routine_menu_gm_shutters, state: "on" }
+            card:
+              type: entities
+              title: אילו תריסים לפתוח
+              show_header_toggle: false
+              entities:
+                - { entity: input_boolean.gm_shutter_living_room, name: תריס סלון }
+                - { entity: input_boolean.gm_shutter_parents, name: תריס חדר הורים }
+                - { entity: input_boolean.gm_shutter_bedroom, name: תריס החדר של שוהם }
+          - type: tile
+            entity: input_boolean.good_morning_boiler
+            name: להדליק דוד
+            icon: mdi:water-boiler
+            tap_action: { action: toggle }
+            icon_tap_action: { action: toggle }
+            grid_options: { columns: 12 }
       - type: grid
         cards:
           - type: heading
-            heading: דוד ותנורים
-            icon: mdi:water-boiler
-          - type: entities
-            title: דוד
-            show_header_toggle: false
-            entities:
-              - entity: input_number.boiler_duration_minutes
-                name: משך הפעלה
-              - entity: input_boolean.boiler_slot1_enabled
-                name: תזמון 1
-              - entity: input_datetime.boiler_slot1_time
-                name: בשעה
-              - entity: input_boolean.boiler_slot2_enabled
-                name: תזמון 2
-              - entity: input_datetime.boiler_slot2_time
-                name: בשעה
-              - entity: input_number.boiler_max_minutes
-                name: 🔒 כיבוי בטיחות אחרי
-          - type: entities
-            title: תנורי חימום
-            show_header_toggle: false
-            entities:
-              - entity: input_number.heater_auto_off_minutes
-                name: 🔒 כיבוי אוטומטי אחרי
+            heading: כשכולם יוצאים
+            icon: mdi:home-export-outline
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.away_lights_off
+                name: לכבות אורות
+                icon: mdi:lightbulb-off-outline
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.routine_menu_away_lights
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: conditional
+            grid_options: { columns: 12 }
+            conditions:
+              - { condition: state, entity: input_boolean.routine_menu_away_lights, state: "on" }
+            card:
+              type: vertical-stack
+              cards:
+                - type: entities
+                  show_header_toggle: false
+                  title: אילו אורות לכבות
+                  entities:
+                    - { type: section, label: 'סלון ופינת אוכל' }
+                    - { entity: input_boolean.away_light_living_room, name: 'סלון' }
+                    - { entity: input_boolean.away_light_dining, name: 'פינת אוכל' }
+                    - { type: section, label: 'מטבח' }
+                    - { entity: input_boolean.away_light_kitchen, name: 'מטבח' }
+                    - { type: section, label: 'פרוזדור ושירותים' }
+                    - { entity: input_boolean.away_light_hallway, name: 'פרוזדור' }
+                    - { entity: input_boolean.away_light_guest_toilet, name: 'שירותים' }
+                    - { entity: input_boolean.away_light_main_bathroom, name: 'שירותים ראשי' }
+                    - { entity: input_boolean.away_light_laundry, name: 'חדר כביסה' }
+                    - { type: section, label: 'יחידת הורים' }
+                    - { entity: input_boolean.away_light_parents_bedroom, name: 'חדר שינה הורים' }
+                    - { entity: input_boolean.away_light_parents_bathroom, name: 'שירותים הורים' }
+                    - { type: section, label: 'החדר של שוהם' }
+                    - { entity: input_boolean.away_light_bedroom, name: 'החדר של שוהם' }
+                    - { type: section, label: 'ממ"ד' }
+                    - { entity: input_boolean.away_light_mamad, name: 'ממ"ד' }
+                    - { type: section, label: 'חוץ' }
+                    - { entity: input_boolean.away_light_garden, name: 'גינה' }
+                    - { entity: input_boolean.away_light_sun_balcony, name: 'מרפסת שמש' }
+                - type: entities
+                  title: בהשהיה (לפי התור)
+                  show_header_toggle: false
+                  entities:
+                    - entity: input_number.away_light_delay
+                      name: השהיה לכל מנורה מסומנת
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_living_room, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_living_room, name: '⏱ סלון' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_dining, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_dining, name: '⏱ פינת אוכל' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_kitchen, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_kitchen, name: '⏱ מטבח' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_hallway, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_hallway, name: '⏱ פרוזדור' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_guest_toilet, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_guest_toilet, name: '⏱ שירותים' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_main_bathroom, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_main_bathroom, name: '⏱ שירותים ראשי' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_laundry, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_laundry, name: '⏱ חדר כביסה' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_parents_bedroom, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_parents_bedroom, name: '⏱ חדר שינה הורים' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_parents_bathroom, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_parents_bathroom, name: '⏱ שירותים הורים' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_bedroom, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_bedroom, name: '⏱ החדר של שוהם' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_mamad, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_mamad, name: '⏱ ממ"ד' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_garden, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_garden, name: '⏱ גינה' }
+                    - type: conditional
+                      conditions: [ { entity: input_boolean.away_light_sun_balcony, state: "on" } ]
+                      row: { entity: input_boolean.away_delay_sun_balcony, name: '⏱ מרפסת שמש' }
+                - type: markdown
+                  content: >-
+                    {%- set names = {'living_room': 'סלון', 'dining': 'פינת אוכל', 'kitchen': 'מטבח', 'hallway': 'פרוזדור', 'guest_toilet': 'שירותים', 'main_bathroom': 'שירותים ראשי', 'laundry': 'חדר כביסה', 'parents_bedroom': 'חדר שינה הורים', 'parents_bathroom': 'שירותים הורים', 'bedroom': 'החדר של שוהם', 'mamad': 'ממ"ד', 'garden': 'גינה', 'sun_balcony': 'מרפסת שמש'} -%}
+                    {%- set sel = states('input_text.away_light_order').split(',') | map('trim') | reject('eq', '') | list -%}
+                    {%- set ns = namespace(l=[]) -%}
+                    {%- for k in sel if is_state('input_boolean.away_light_' ~ k, 'on') -%}{%- set ns.l = ns.l + [k] -%}{%- endfor -%}
+                    {%- for k in names if is_state('input_boolean.away_light_' ~ k, 'on') and k not in ns.l -%}{%- set ns.l = ns.l + [k] -%}{%- endfor -%}
+                    **סדר הכיבוי:** {% for k in ns.l %}{{ loop.index }}. {{ names[k] }}{% if is_state('input_boolean.away_delay_' ~ k, 'on') %} ⏱{% endif %}{% if not loop.last %} ← {% endif %}{% else %}לא נבחרו אורות{% endfor %}<br>
+                    <small>הסדר = הסדר שבו סימנת. ⏱ = נכבית {{ states('input_number.away_light_delay') | int }} שנ' אחרי הקודמת; השאר – מיד בתורן.</small>
+          - type: tile
+            entity: input_boolean.away_ac_off
+            name: לכבות מזגנים
+            icon: mdi:air-conditioner
+            tap_action: { action: toggle }
+            icon_tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: input_boolean.away_boiler_off
+            name: לכבות דוד ותנורים
+            icon: mdi:water-boiler-off
+            tap_action: { action: toggle }
+            icon_tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+          - type: tile
+            entity: input_boolean.away_close_shutters
+            name: לסגור תריסים
+            icon: mdi:window-shutter
+            tap_action: { action: toggle }
+            icon_tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+          - type: heading
+            heading: כשהראשון מגיע
+            icon: mdi:home-import-outline
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.arrive_lights
+                name: להדליק אורות (בחושך)
+                icon: mdi:lightbulb-on-outline
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.routine_menu_arrive_lights
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: conditional
+            grid_options: { columns: 12 }
+            conditions:
+              - { condition: state, entity: input_boolean.routine_menu_arrive_lights, state: "on" }
+            card:
+              type: entities
+              show_header_toggle: false
+              title: אילו אורות להדליק
+              entities:
+                - { type: section, label: 'סלון ופינת אוכל' }
+                - { entity: input_boolean.arrive_light_living_room, name: 'סלון' }
+                - { entity: input_boolean.arrive_light_dining, name: 'פינת אוכל' }
+                - { type: section, label: 'מטבח' }
+                - { entity: input_boolean.arrive_light_kitchen, name: 'מטבח' }
+                - { type: section, label: 'פרוזדור ושירותים' }
+                - { entity: input_boolean.arrive_light_hallway, name: 'פרוזדור' }
+                - { entity: input_boolean.arrive_light_guest_toilet, name: 'שירותים' }
+                - { entity: input_boolean.arrive_light_main_bathroom, name: 'שירותים ראשי' }
+                - { entity: input_boolean.arrive_light_laundry, name: 'חדר כביסה' }
+                - { type: section, label: 'יחידת הורים' }
+                - { entity: input_boolean.arrive_light_parents_bedroom, name: 'חדר שינה הורים' }
+                - { entity: input_boolean.arrive_light_parents_bathroom, name: 'שירותים הורים' }
+                - { type: section, label: 'החדר של שוהם' }
+                - { entity: input_boolean.arrive_light_bedroom, name: 'החדר של שוהם' }
+                - { type: section, label: 'ממ"ד' }
+                - { entity: input_boolean.arrive_light_mamad, name: 'ממ"ד' }
+                - { type: section, label: 'חוץ' }
+                - { entity: input_boolean.arrive_light_garden, name: 'גינה' }
+                - { entity: input_boolean.arrive_light_sun_balcony, name: 'מרפסת שמש' }
+          - type: tile
+            entity: input_boolean.arrive_open_shutter
+            name: לפתוח תריס סלון
+            icon: mdi:window-shutter-open
+            tap_action: { action: toggle }
+            icon_tap_action: { action: toggle }
+            grid_options: { columns: 12 }
+          - type: horizontal-stack
+            grid_options: { columns: 12 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: input_boolean.arrive_ac_on
+                name: להפעיל מזגן מרכזי
+                icon: mdi:air-conditioner
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                card_mod: *sh_switch
+              - type: button
+                entity: input_boolean.routine_menu_arrive_ac
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-down
+                tap_action: { action: toggle }
+                card_mod: *sh_arrow
+          - type: conditional
+            grid_options: { columns: 12 }
+            conditions:
+              - { condition: state, entity: input_boolean.routine_menu_arrive_ac, state: "on" }
+            card:
+              type: entities
+              show_header_toggle: false
+              entities:
+                - { entity: input_select.arrive_ac_mode, name: מצב }
+                - { entity: input_number.arrive_ac_temperature, name: טמפרטורה }
+                - { entity: input_select.arrive_ac_fan, name: עוצמה }
       - type: grid
         cards:
           - type: heading

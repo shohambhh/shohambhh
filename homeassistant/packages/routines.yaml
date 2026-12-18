@@ -1,62 +1,185 @@
 # ============================================================
-#  שגרות – יציאה/כניסה הביתה, לילה טוב, בוקר טוב
-#  ההגדרות נערכות מהדשבורד (לשונית "אוטומציות"). לא פועלות במצב שבת.
+#  שגרות – לילה טוב, בוקר טוב, יציאה מהבית, הגעה הביתה
+#  הכל נערך מהדשבורד (לשונית "אוטומציות"). לכל פעולה מתג + חץ שפותח תפריט.
+#  הבחירות נשמרות – משנים רק כשרוצים.
+#  לילה טוב / בוקר טוב – רק בלחיצה (כפתורי השליטה המהירה), בלי שעה ובלי אוטומטי.
+#  אורות בלילה טוב וביציאה: בוחרים אילו לכבות, הסדר = סדר הבחירה,
+#  ולכל מנורה אפשר לסמן "בהשהיה" – היא נכבית אחרי זמן ההשהיה, לפי התור.
+#  לא פועלות במצב שבת (האוטומטיות).
 # ============================================================
 
 input_boolean:
-  away_lights_off:            { name: "יציאה – כיבוי כל האורות",       icon: mdi:lightbulb-off }
+  # ---- מתגי הפעולות ----
+  good_night_lights:          { name: "לילה טוב – כיבוי אורות",        icon: mdi:lightbulb-off }
+  good_night_close_shutters:  { name: "לילה טוב – סגירת תריסים",       icon: mdi:window-shutter }
+  good_night_ac_off:          { name: "לילה טוב – כיבוי מזגן מרכזי",   icon: mdi:air-conditioner }
+  good_morning_lights:        { name: "בוקר טוב – הדלקת אורות",        icon: mdi:lightbulb-on }
+  good_morning_open_shutters: { name: "בוקר טוב – פתיחת תריסים",       icon: mdi:window-shutter-open }
+  good_morning_boiler:        { name: "בוקר טוב – הדלקת דוד",          icon: mdi:water-boiler }
+  away_lights_off:            { name: "יציאה – כיבוי אורות",           icon: mdi:lightbulb-off }
   away_ac_off:                { name: "יציאה – כיבוי מזגנים",          icon: mdi:air-conditioner }
   away_boiler_off:            { name: "יציאה – כיבוי דוד ותנורים",     icon: mdi:water-boiler-off }
   away_close_shutters:        { name: "יציאה – סגירת תריסים",          icon: mdi:window-shutter }
-  arrive_lights:              { name: "הגעה – אור בפרוזדור ובסלון (בחושך)", icon: mdi:lightbulb-on }
-  arrive_open_shutter:        { name: "הגעה – פתיחת תריס סלון (ביום)", icon: mdi:window-shutter-open }
+  arrive_lights:              { name: "הגעה – הדלקת אורות",            icon: mdi:lightbulb-on }
+  arrive_open_shutter:        { name: "הגעה – פתיחת תריס סלון",        icon: mdi:window-shutter-open }
   arrive_ac_on:               { name: "הגעה – הפעלת מזגן מרכזי",       icon: mdi:air-conditioner }
-  good_night_auto:            { name: "לילה טוב אוטומטי",              icon: mdi:weather-night }
-  good_night_close_shutters:  { name: "לילה טוב – סגירת תריסים",       icon: mdi:window-shutter }
-  good_night_ac_off:          { name: "לילה טוב – כיבוי מזגן מרכזי",   icon: mdi:air-conditioner }
-  good_morning_auto:          { name: "בוקר טוב אוטומטי",              icon: mdi:weather-sunny }
-  good_morning_friday:        { name: "בוקר טוב – גם בשישי",           icon: mdi:calendar-weekend }
-  good_morning_open_shutters: { name: "בוקר טוב – פתיחת תריסים",       icon: mdi:window-shutter-open }
-  good_morning_kitchen_light: { name: "בוקר טוב – אור במטבח",          icon: mdi:coffee }
-  good_morning_boiler:        { name: "בוקר טוב – הדלקת דוד",          icon: mdi:water-boiler }
+  # ---- תפריטים (החצים) – רק לתצוגה ----
+  routine_menu_gn_lights: { name: "תפריט gn_lights", icon: mdi:chevron-down }
+  routine_menu_gn_shutters: { name: "תפריט gn_shutters", icon: mdi:chevron-down }
+  routine_menu_gm_lights: { name: "תפריט gm_lights", icon: mdi:chevron-down }
+  routine_menu_gm_shutters: { name: "תפריט gm_shutters", icon: mdi:chevron-down }
+  routine_menu_away_lights: { name: "תפריט away_lights", icon: mdi:chevron-down }
+  routine_menu_arrive_lights: { name: "תפריט arrive_lights", icon: mdi:chevron-down }
+  routine_menu_arrive_ac: { name: "תפריט arrive_ac", icon: mdi:chevron-down }
+  # ---- בחירות: תריסים ----
+  gn_shutter_living_room: { name: "תריס סלון", icon: mdi:window-shutter }
+  gm_shutter_living_room: { name: "תריס סלון", icon: mdi:window-shutter-open }
+  gn_shutter_parents: { name: "תריס חדר הורים", icon: mdi:window-shutter }
+  gm_shutter_parents: { name: "תריס חדר הורים", icon: mdi:window-shutter-open }
+  gn_shutter_bedroom: { name: "תריס החדר של שוהם", icon: mdi:window-shutter }
+  gm_shutter_bedroom: { name: "תריס החדר של שוהם", icon: mdi:window-shutter-open }
+  # ---- בחירות: לילה טוב – לכבות ----
+  gn_light_living_room: { name: "סלון", icon: mdi:sofa }
+  gn_light_dining: { name: "פינת אוכל", icon: mdi:chandelier }
+  gn_light_kitchen: { name: "מטבח", icon: mdi:ceiling-light }
+  gn_light_hallway: { name: "פרוזדור", icon: mdi:ceiling-light }
+  gn_light_guest_toilet: { name: "שירותים", icon: mdi:toilet }
+  gn_light_main_bathroom: { name: "שירותים ראשי", icon: mdi:shower }
+  gn_light_laundry: { name: "חדר כביסה", icon: mdi:washing-machine }
+  gn_light_parents_bedroom: { name: "חדר שינה הורים", icon: mdi:bed-king }
+  gn_light_parents_bathroom: { name: "שירותים הורים", icon: mdi:bathtub }
+  gn_light_bedroom: { name: "החדר של שוהם", icon: mdi:bed }
+  gn_light_mamad: { name: "ממ\"ד", icon: mdi:shield-home }
+  gn_light_garden: { name: "גינה", icon: mdi:flower }
+  gn_light_sun_balcony: { name: "מרפסת שמש", icon: mdi:balcony }
+  # ---- בחירות: לילה טוב – בהשהיה ----
+  gn_delay_living_room: { name: "סלון", icon: mdi:sofa }
+  gn_delay_dining: { name: "פינת אוכל", icon: mdi:chandelier }
+  gn_delay_kitchen: { name: "מטבח", icon: mdi:ceiling-light }
+  gn_delay_hallway: { name: "פרוזדור", icon: mdi:ceiling-light }
+  gn_delay_guest_toilet: { name: "שירותים", icon: mdi:toilet }
+  gn_delay_main_bathroom: { name: "שירותים ראשי", icon: mdi:shower }
+  gn_delay_laundry: { name: "חדר כביסה", icon: mdi:washing-machine }
+  gn_delay_parents_bedroom: { name: "חדר שינה הורים", icon: mdi:bed-king }
+  gn_delay_parents_bathroom: { name: "שירותים הורים", icon: mdi:bathtub }
+  gn_delay_bedroom: { name: "החדר של שוהם", icon: mdi:bed }
+  gn_delay_mamad: { name: "ממ\"ד", icon: mdi:shield-home }
+  gn_delay_garden: { name: "גינה", icon: mdi:flower }
+  gn_delay_sun_balcony: { name: "מרפסת שמש", icon: mdi:balcony }
+  # ---- בחירות: בוקר טוב – להדליק ----
+  gm_light_living_room: { name: "סלון", icon: mdi:sofa }
+  gm_light_dining: { name: "פינת אוכל", icon: mdi:chandelier }
+  gm_light_kitchen: { name: "מטבח", icon: mdi:ceiling-light }
+  gm_light_hallway: { name: "פרוזדור", icon: mdi:ceiling-light }
+  gm_light_guest_toilet: { name: "שירותים", icon: mdi:toilet }
+  gm_light_main_bathroom: { name: "שירותים ראשי", icon: mdi:shower }
+  gm_light_laundry: { name: "חדר כביסה", icon: mdi:washing-machine }
+  gm_light_parents_bedroom: { name: "חדר שינה הורים", icon: mdi:bed-king }
+  gm_light_parents_bathroom: { name: "שירותים הורים", icon: mdi:bathtub }
+  gm_light_bedroom: { name: "החדר של שוהם", icon: mdi:bed }
+  gm_light_mamad: { name: "ממ\"ד", icon: mdi:shield-home }
+  gm_light_garden: { name: "גינה", icon: mdi:flower }
+  gm_light_sun_balcony: { name: "מרפסת שמש", icon: mdi:balcony }
+  # ---- בחירות: יציאה – לכבות ----
+  away_light_living_room: { name: "סלון", icon: mdi:sofa }
+  away_light_dining: { name: "פינת אוכל", icon: mdi:chandelier }
+  away_light_kitchen: { name: "מטבח", icon: mdi:ceiling-light }
+  away_light_hallway: { name: "פרוזדור", icon: mdi:ceiling-light }
+  away_light_guest_toilet: { name: "שירותים", icon: mdi:toilet }
+  away_light_main_bathroom: { name: "שירותים ראשי", icon: mdi:shower }
+  away_light_laundry: { name: "חדר כביסה", icon: mdi:washing-machine }
+  away_light_parents_bedroom: { name: "חדר שינה הורים", icon: mdi:bed-king }
+  away_light_parents_bathroom: { name: "שירותים הורים", icon: mdi:bathtub }
+  away_light_bedroom: { name: "החדר של שוהם", icon: mdi:bed }
+  away_light_mamad: { name: "ממ\"ד", icon: mdi:shield-home }
+  away_light_garden: { name: "גינה", icon: mdi:flower }
+  away_light_sun_balcony: { name: "מרפסת שמש", icon: mdi:balcony }
+  # ---- בחירות: יציאה – בהשהיה ----
+  away_delay_living_room: { name: "סלון", icon: mdi:sofa }
+  away_delay_dining: { name: "פינת אוכל", icon: mdi:chandelier }
+  away_delay_kitchen: { name: "מטבח", icon: mdi:ceiling-light }
+  away_delay_hallway: { name: "פרוזדור", icon: mdi:ceiling-light }
+  away_delay_guest_toilet: { name: "שירותים", icon: mdi:toilet }
+  away_delay_main_bathroom: { name: "שירותים ראשי", icon: mdi:shower }
+  away_delay_laundry: { name: "חדר כביסה", icon: mdi:washing-machine }
+  away_delay_parents_bedroom: { name: "חדר שינה הורים", icon: mdi:bed-king }
+  away_delay_parents_bathroom: { name: "שירותים הורים", icon: mdi:bathtub }
+  away_delay_bedroom: { name: "החדר של שוהם", icon: mdi:bed }
+  away_delay_mamad: { name: "ממ\"ד", icon: mdi:shield-home }
+  away_delay_garden: { name: "גינה", icon: mdi:flower }
+  away_delay_sun_balcony: { name: "מרפסת שמש", icon: mdi:balcony }
+  # ---- בחירות: הגעה – להדליק ----
+  arrive_light_living_room: { name: "סלון", icon: mdi:sofa }
+  arrive_light_dining: { name: "פינת אוכל", icon: mdi:chandelier }
+  arrive_light_kitchen: { name: "מטבח", icon: mdi:ceiling-light }
+  arrive_light_hallway: { name: "פרוזדור", icon: mdi:ceiling-light }
+  arrive_light_guest_toilet: { name: "שירותים", icon: mdi:toilet }
+  arrive_light_main_bathroom: { name: "שירותים ראשי", icon: mdi:shower }
+  arrive_light_laundry: { name: "חדר כביסה", icon: mdi:washing-machine }
+  arrive_light_parents_bedroom: { name: "חדר שינה הורים", icon: mdi:bed-king }
+  arrive_light_parents_bathroom: { name: "שירותים הורים", icon: mdi:bathtub }
+  arrive_light_bedroom: { name: "החדר של שוהם", icon: mdi:bed }
+  arrive_light_mamad: { name: "ממ\"ד", icon: mdi:shield-home }
+  arrive_light_garden: { name: "גינה", icon: mdi:flower }
+  arrive_light_sun_balcony: { name: "מרפסת שמש", icon: mdi:balcony }
 
 input_number:
-  away_delay_minutes:
-    name: "המתנה לפני מצב יציאה"
-    icon: mdi:timer-outline
-    min: 0
+  good_night_light_delay:
+    name: "השהיה בין מנורות – לילה טוב"
+    icon: mdi:timer-sand
+    min: 5
+    max: 300
+    step: 5
+    unit_of_measurement: "שנ'"
+  away_light_delay:
+    name: "השהיה בין מנורות – יציאה"
+    icon: mdi:timer-sand
+    min: 5
+    max: 300
+    step: 5
+    unit_of_measurement: "שנ'"
+  arrive_ac_temperature:
+    name: "טמפרטורה בהגעה"
+    icon: mdi:thermometer
+    min: 16
     max: 30
     step: 1
-    unit_of_measurement: "דק'"
-  good_morning_shutter_position:
-    name: "פתיחת תריסים בבוקר"
-    icon: mdi:window-shutter-open
-    min: 0
-    max: 100
-    step: 5
-    unit_of_measurement: "%"
+    unit_of_measurement: "°C"
 
-input_datetime:
-  good_night_time:   { name: "שעת לילה טוב", has_date: false, has_time: true }
-  good_morning_time: { name: "שעת בוקר טוב", has_date: false, has_time: true }
+input_select:
+  arrive_ac_mode:
+    name: "מצב מזגן בהגעה"
+    icon: mdi:snowflake-thermometer
+    options: ["קירור", "חימום", "ייבוש", "מאוורר", "אוטומטי"]
+  arrive_ac_fan:
+    name: "עוצמת מאוורר בהגעה"
+    icon: mdi:fan
+    options: ["אוטומטי", "נמוכה", "בינונית", "גבוהה"]
+
+# סדר הבחירה של המנורות (מתעדכן לבד כשמסמנים/מורידים מנורה)
+input_text:
+  good_night_light_order: { name: "סדר כיבוי – לילה טוב", max: 255 }
+  away_light_order:       { name: "סדר כיבוי – יציאה",    max: 255 }
 
 script:
   good_night:
     alias: "לילה טוב"
     icon: mdi:weather-night
-    mode: single
+    mode: restart
     sequence:
-      - action: light.turn_off
-        target: { entity_id: group.all_lights }
       - action: switch.turn_off
         target: { entity_id: group.all_heaters }
+        continue_on_error: true
       - if:
           - condition: state
             entity_id: input_boolean.good_night_close_shutters
             state: "on"
+          - condition: template
+            value_template: "{{ shutters | count > 0 }}"
         then:
           - action: cover.close_cover
-            target: { entity_id: group.all_shutters }
+            target: { entity_id: "{{ shutters }}" }
+            continue_on_error: true
       - if:
           - condition: state
             entity_id: input_boolean.good_night_ac_off
@@ -64,19 +187,62 @@ script:
         then:
           - action: climate.turn_off
             target: { entity_id: climate.ac_central }
+            continue_on_error: true
+      - if:
+          - condition: state
+            entity_id: input_boolean.good_night_lights
+            state: "on"
+        then:
+          - repeat:
+              for_each: >-
+                {%- set sel = states('input_text.good_night_light_order').split(',') | map('trim') | reject('eq', '') | list -%}
+                {%- set ns = namespace(l=[]) -%}
+                {%- for k in sel if is_state('input_boolean.gn_light_' ~ k, 'on') -%}{%- set ns.l = ns.l + [k] -%}{%- endfor -%}
+                {%- for k in ['living_room', 'dining', 'kitchen', 'hallway', 'guest_toilet', 'main_bathroom', 'laundry', 'parents_bedroom', 'parents_bathroom', 'bedroom', 'mamad', 'garden', 'sun_balcony'] if is_state('input_boolean.gn_light_' ~ k, 'on') and k not in ns.l -%}{%- set ns.l = ns.l + [k] -%}{%- endfor -%}
+                {{ ns.l }}
+              sequence:
+                - if:
+                    - condition: template
+                      value_template: "{{ is_state('input_boolean.gn_delay_' ~ repeat.item, 'on') }}"
+                  then:
+                    - delay: { seconds: "{{ states('input_number.good_night_light_delay') | int(30) }}" }
+                - action: light.turn_off
+                  target: { entity_id: "light.{{ repeat.item }}" }
+                  continue_on_error: true
+    variables:
+      shutters: >-
+        {%- set m = {'living_room': 'cover.living_room_shutter', 'parents': 'cover.parents_shutter', 'bedroom': 'cover.bedroom_shutter'} -%}{%- set ns = namespace(l=[]) -%}{%- for k, e in m.items() if is_state('input_boolean.gn_shutter_' ~ k, 'on') -%}{%- set ns.l = ns.l + [e] -%}{%- endfor -%}{{ ns.l }}
 
   good_morning:
     alias: "בוקר טוב"
     icon: mdi:weather-sunny
     mode: single
+    variables:
+      lights: >-
+        {%- set ns = namespace(l=[]) -%}{%- for k in ['living_room', 'dining', 'kitchen', 'hallway', 'guest_toilet', 'main_bathroom', 'laundry', 'parents_bedroom', 'parents_bathroom', 'bedroom', 'mamad', 'garden', 'sun_balcony'] if is_state('input_boolean.gm_light_' ~ k, 'on') -%}{%- set ns.l = ns.l + ['light.' ~ k] -%}{%- endfor -%}{{ ns.l }}
+      shutters: >-
+        {%- set m = {'living_room': 'cover.living_room_shutter', 'parents': 'cover.parents_shutter', 'bedroom': 'cover.bedroom_shutter'} -%}{%- set ns = namespace(l=[]) -%}{%- for k, e in m.items() if is_state('input_boolean.gm_shutter_' ~ k, 'on') -%}{%- set ns.l = ns.l + [e] -%}{%- endfor -%}{{ ns.l }}
     sequence:
       - if:
           - condition: state
-            entity_id: input_boolean.good_morning_kitchen_light
+            entity_id: input_boolean.good_morning_lights
             state: "on"
+          - condition: template
+            value_template: "{{ lights | count > 0 }}"
         then:
           - action: light.turn_on
-            target: { entity_id: light.kitchen }
+            target: { entity_id: "{{ lights }}" }
+            continue_on_error: true
+      - if:
+          - condition: state
+            entity_id: input_boolean.good_morning_open_shutters
+            state: "on"
+          - condition: template
+            value_template: "{{ shutters | count > 0 }}"
+        then:
+          - action: cover.open_cover
+            target: { entity_id: "{{ shutters }}" }
+            continue_on_error: true
       - if:
           - condition: state
             entity_id: input_boolean.good_morning_boiler
@@ -84,36 +250,16 @@ script:
         then:
           - action: script.turn_on
             target: { entity_id: script.boiler_timer }
-      - if:
-          - condition: state
-            entity_id: input_boolean.good_morning_open_shutters
-            state: "on"
-        then:
-          # פתיחה הדרגתית: סלון, ואחרי 10 דקות חדרי השינה
-          - action: cover.set_cover_position
-            target: { entity_id: cover.living_room_shutter }
-            data: { position: "{{ states('input_number.good_morning_shutter_position') | int(70) }}" }
-          - delay: { minutes: 10 }
-          - action: cover.set_cover_position
-            target: { entity_id: [cover.parents_shutter, cover.bedroom_shutter] }
-            data: { position: "{{ states('input_number.good_morning_shutter_position') | int(70) }}" }
 
   leave_home:
     alias: "יציאה מהבית"
     icon: mdi:home-export-outline
-    mode: single
+    mode: restart
     sequence:
-      # הטלוויזיה בסלון תמיד נכבית ביציאה
+      # מיד: טלוויזיה, מזגנים, דוד ותנורים, תריסים
       - action: media_player.turn_off
         target: { entity_id: media_player.tv_living_room }
         continue_on_error: true
-      - if:
-          - condition: state
-            entity_id: input_boolean.away_lights_off
-            state: "on"
-        then:
-          - action: light.turn_off
-            target: { entity_id: group.all_lights }
       - if:
           - condition: state
             entity_id: input_boolean.away_ac_off
@@ -121,6 +267,7 @@ script:
         then:
           - action: climate.turn_off
             target: { entity_id: group.all_ac }
+            continue_on_error: true
       - if:
           - condition: state
             entity_id: input_boolean.away_boiler_off
@@ -128,6 +275,7 @@ script:
         then:
           - action: switch.turn_off
             target: { entity_id: [switch.boiler, group.all_heaters] }
+            continue_on_error: true
       - if:
           - condition: state
             entity_id: input_boolean.away_close_shutters
@@ -135,32 +283,67 @@ script:
         then:
           - action: cover.close_cover
             target: { entity_id: group.all_shutters }
+            continue_on_error: true
+      # אורות: לפי סדר הבחירה, עם השהיה למנורות שסומנו
+      - if:
+          - condition: state
+            entity_id: input_boolean.away_lights_off
+            state: "on"
+        then:
+          - repeat:
+              for_each: >-
+                {%- set sel = states('input_text.away_light_order').split(',') | map('trim') | reject('eq', '') | list -%}
+                {%- set ns = namespace(l=[]) -%}
+                {%- for k in sel if is_state('input_boolean.away_light_' ~ k, 'on') -%}{%- set ns.l = ns.l + [k] -%}{%- endfor -%}
+                {%- for k in ['living_room', 'dining', 'kitchen', 'hallway', 'guest_toilet', 'main_bathroom', 'laundry', 'parents_bedroom', 'parents_bathroom', 'bedroom', 'mamad', 'garden', 'sun_balcony'] if is_state('input_boolean.away_light_' ~ k, 'on') and k not in ns.l -%}{%- set ns.l = ns.l + [k] -%}{%- endfor -%}
+                {{ ns.l }}
+              sequence:
+                - if:
+                    - condition: template
+                      value_template: "{{ is_state('input_boolean.away_delay_' ~ repeat.item, 'on') }}"
+                  then:
+                    - delay: { seconds: "{{ states('input_number.away_light_delay') | int(30) }}" }
+                - action: light.turn_off
+                  target: { entity_id: "light.{{ repeat.item }}" }
+                  continue_on_error: true
 
   arrive_home:
     alias: "הגעה הביתה"
     icon: mdi:home-import-outline
     mode: single
+    variables:
+      lights: >-
+        {%- set ns = namespace(l=[]) -%}{%- for k in ['living_room', 'dining', 'kitchen', 'hallway', 'guest_toilet', 'main_bathroom', 'laundry', 'parents_bedroom', 'parents_bathroom', 'bedroom', 'mamad', 'garden', 'sun_balcony'] if is_state('input_boolean.arrive_light_' ~ k, 'on') -%}{%- set ns.l = ns.l + ['light.' ~ k] -%}{%- endfor -%}{{ ns.l }}
+      ac_mode: >-
+        {{ {'קירור': 'cool', 'חימום': 'heat', 'ייבוש': 'dry', 'מאוורר': 'fan_only', 'אוטומטי': 'auto'}
+           .get(states('input_select.arrive_ac_mode'), 'cool') }}
+      ac_fan: >-
+        {{ {'אוטומטי': 'auto', 'נמוכה': 'low', 'בינונית': 'medium', 'גבוהה': 'high'}
+           .get(states('input_select.arrive_ac_fan'), 'auto') }}
     sequence:
+      # אורות – רק כשחשוך בחוץ
       - if:
+          - condition: state
+            entity_id: input_boolean.arrive_lights
+            state: "on"
           - condition: state
             entity_id: sun.sun
             state: below_horizon
+          - condition: template
+            value_template: "{{ lights | count > 0 }}"
         then:
-          - if:
-              - condition: state
-                entity_id: input_boolean.arrive_lights
-                state: "on"
-            then:
-              - action: light.turn_on
-                target: { entity_id: [light.hallway, light.living_room] }
-        else:
-          - if:
-              - condition: state
-                entity_id: input_boolean.arrive_open_shutter
-                state: "on"
-            then:
-              - action: cover.open_cover
-                target: { entity_id: cover.living_room_shutter }
+          - action: light.turn_on
+            target: { entity_id: "{{ lights }}" }
+            continue_on_error: true
+      # תריס סלון – ביום ובלילה
+      - if:
+          - condition: state
+            entity_id: input_boolean.arrive_open_shutter
+            state: "on"
+        then:
+          - action: cover.open_cover
+            target: { entity_id: cover.living_room_shutter }
+            continue_on_error: true
       - if:
           - condition: state
             entity_id: input_boolean.arrive_ac_on
@@ -168,24 +351,34 @@ script:
         then:
           - action: climate.set_hvac_mode
             target: { entity_id: climate.ac_central }
-            data: { hvac_mode: cool }
+            data: { hvac_mode: "{{ ac_mode }}" }
+            continue_on_error: true
+          - action: climate.set_temperature
+            target: { entity_id: climate.ac_central }
+            data: { temperature: "{{ states('input_number.arrive_ac_temperature') | int(24) }}" }
+            continue_on_error: true
+          - action: climate.set_fan_mode
+            target: { entity_id: climate.ac_central }
+            data: { fan_mode: "{{ ac_fan }}" }
+            continue_on_error: true
 
 automation:
   - id: leave_home
     alias: "Presence - Everyone Left"
-    description: "כולם יצאו (לפי מיקום הטלפונים)"
+    description: "כולם יצאו (לפי מיקום הטלפונים). דקה אחת רק כדי לא להגיב לקפיצה רגעית של GPS"
     mode: single
     triggers:
       - trigger: numeric_state
         entity_id: zone.home
         below: 1
-        for: { minutes: "{{ states('input_number.away_delay_minutes') | int(3) }}" }
+        for: { minutes: 1 }
     conditions:
       - condition: state
         entity_id: input_boolean.shabbat_mode
         state: "off"
     actions:
-      - action: script.leave_home
+      - action: script.turn_on
+        target: { entity_id: script.leave_home }
 
   - id: arrive_home
     alias: "Presence - First Arrival"
@@ -200,49 +393,57 @@ automation:
         entity_id: input_boolean.shabbat_mode
         state: "off"
     actions:
+      # אם "יציאה" עוד מכבה אורות בהשהיה – עוצרים אותה
+      - action: script.turn_off
+        target: { entity_id: script.leave_home }
       - action: script.arrive_home
 
-  - id: good_night_auto
-    alias: "Routine - Good Night"
-    description: "לילה טוב בשעה קבועה"
-    mode: single
+  # ---- שומר את סדר הבחירה של המנורות (לילה טוב / יציאה) ----
+  - id: routine_light_order
+    alias: "Routine - Light Order"
+    description: "כשמסמנים מנורה לכיבוי היא נכנסת לסוף התור; כשמורידים – יוצאת מהתור"
+    mode: queued
     triggers:
-      - trigger: time
-        at: input_datetime.good_night_time
-    conditions:
-      - condition: state
-        entity_id: input_boolean.good_night_auto
-        state: "on"
-      - condition: state
-        entity_id: input_boolean.shabbat_mode
-        state: "off"
+      - trigger: state
+        entity_id:
+          - input_boolean.gn_light_living_room
+          - input_boolean.gn_light_dining
+          - input_boolean.gn_light_kitchen
+          - input_boolean.gn_light_hallway
+          - input_boolean.gn_light_guest_toilet
+          - input_boolean.gn_light_main_bathroom
+          - input_boolean.gn_light_laundry
+          - input_boolean.gn_light_parents_bedroom
+          - input_boolean.gn_light_parents_bathroom
+          - input_boolean.gn_light_bedroom
+          - input_boolean.gn_light_mamad
+          - input_boolean.gn_light_garden
+          - input_boolean.gn_light_sun_balcony
+        to: ["on", "off"]
+        id: good_night
+      - trigger: state
+        entity_id:
+          - input_boolean.away_light_living_room
+          - input_boolean.away_light_dining
+          - input_boolean.away_light_kitchen
+          - input_boolean.away_light_hallway
+          - input_boolean.away_light_guest_toilet
+          - input_boolean.away_light_main_bathroom
+          - input_boolean.away_light_laundry
+          - input_boolean.away_light_parents_bedroom
+          - input_boolean.away_light_parents_bathroom
+          - input_boolean.away_light_bedroom
+          - input_boolean.away_light_mamad
+          - input_boolean.away_light_garden
+          - input_boolean.away_light_sun_balcony
+        to: ["on", "off"]
+        id: away
     actions:
-      - action: script.good_night
-
-  - id: good_morning_auto
-    alias: "Routine - Good Morning"
-    description: "בוקר טוב – א'-ה' (ושישי אם סומן)"
-    mode: single
-    triggers:
-      - trigger: time
-        at: input_datetime.good_morning_time
-    conditions:
-      - condition: state
-        entity_id: input_boolean.good_morning_auto
-        state: "on"
-      - condition: state
-        entity_id: input_boolean.shabbat_mode
-        state: "off"
-      - condition: or
-        conditions:
-          - condition: time
-            weekday: [sun, mon, tue, wed, thu]
-          - condition: and
-            conditions:
-              - condition: time
-                weekday: [fri]
-              - condition: state
-                entity_id: input_boolean.good_morning_friday
-                state: "on"
-    actions:
-      - action: script.good_morning
+      - variables:
+          key: "{{ trigger.entity_id.split('_light_')[1] }}"
+          order_entity: "input_text.{{ 'good_night_light_order' if trigger.id == 'good_night' else 'away_light_order' }}"
+          current: "{{ states(order_entity).split(',') | map('trim') | reject('in', ['', 'unknown', key]) | list }}"
+      - action: input_text.set_value
+        target: { entity_id: "{{ order_entity }}" }
+        data:
+          value: "{{ (current + ([key] if trigger.to_state.state == 'on' else [])) | join(',') }}"
