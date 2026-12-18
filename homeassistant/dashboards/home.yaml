@@ -1163,13 +1163,15 @@ views:
             name: מצב שבת
             icon: mdi:candle
             tap_action: { action: toggle }
-            grid_options: { columns: 12 }
+            vertical: true
+            grid_options: { columns: 12, rows: 2 }
           - type: tile
             entity: input_boolean.shabbat_auto
             name: נכנס ויוצא אוטומטית
             icon: mdi:calendar-star
             tap_action: { action: toggle }
-            grid_options: { columns: 12 }
+            vertical: true
+            grid_options: { columns: 12, rows: 2 }
           - type: horizontal-stack
             grid_options: { columns: 12 }
             card_mod: *ac_stack
