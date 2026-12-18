@@ -87,7 +87,7 @@ views:
     icon: mdi:home-heart
     type: sections
     max_columns: 4
-    dense_section_placement: false   # הסדר כמו בקובץ: היום | מזג אוויר+יומן | חשמל
+    dense_section_placement: false   # הסדר כמו בקובץ: היום | יומן+מזג אוויר | חשמל
     badges:
       - { type: entity, entity: input_boolean.shabbat_mode, name: מצב שבת, show_name: true, tap_action: { action: toggle } }
       - { type: entity, entity: zone.home, name: בבית, show_name: true }
@@ -200,18 +200,8 @@ views:
             tap_action: { action: perform-action, perform_action: script.arrive_home }
             grid_options: { columns: 6, rows: 2 }
       - type: grid
-        column_span: 2          # מזג אוויר + יומן באותו עמוד רחב – כך אין חללים ריקים בטאבלט
+        column_span: 2          # יומן + מזג אוויר באותו עמוד רחב – כך אין חללים ריקים בטאבלט
         cards:
-          - type: heading
-            heading: מזג אוויר
-            icon: mdi:weather-partly-cloudy
-          - type: weather-forecast
-            entity: weather.forecast_home
-            name: הבית
-            show_current: true
-            show_forecast: true
-            forecast_type: daily
-            grid_options: { columns: full }
           - type: heading
             heading: יומן משפחתי
             icon: mdi:calendar-account
@@ -242,6 +232,16 @@ views:
                     justify-content: center;
                     text-align: center;
                   }
+          - type: heading
+            heading: מזג אוויר
+            icon: mdi:weather-partly-cloudy
+          - type: weather-forecast
+            entity: weather.forecast_home
+            name: הבית
+            show_current: true
+            show_forecast: true
+            forecast_type: daily
+            grid_options: { columns: full }
       - type: grid
         cards:
           - type: heading
