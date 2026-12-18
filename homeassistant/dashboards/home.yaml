@@ -237,7 +237,7 @@ views:
             icon: mdi:weather-partly-cloudy
           - type: weather-forecast
             entity: weather.forecast_home
-            name: הבית
+            name: ערד               # מיקום הבית ב-HA (31.25, 35.20)
             show_current: true
             show_forecast: true
             forecast_type: daily
