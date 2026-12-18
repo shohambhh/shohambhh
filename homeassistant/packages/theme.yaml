@@ -1,0 +1,22 @@
+# ============================================================
+#  מצב יום/לילה אוטומטי לדשבורד
+#  בשקיעה -> "Glass Home Night" (כהה), בזריחה -> "Glass Home" (בהיר).
+#  חל על כל מכשיר שבו ערכת הנושא בפרופיל = "ברירת מחדל של השרת"
+#  (Backend-selected) – זו ברירת המחדל בטלפון ובטאבלט.
+# ============================================================
+automation:
+  - id: dashboard_theme_by_sun
+    alias: "דשבורד – כהה בערב, בהיר בבוקר"
+    mode: restart
+    triggers:
+      - trigger: sun
+        event: sunset
+      - trigger: sun
+        event: sunrise
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: frontend.set_theme
+        data:
+          name: >-
+            {{ 'Glass Home Night' if is_state('sun.sun', 'below_horizon') else 'Glass Home' }}
