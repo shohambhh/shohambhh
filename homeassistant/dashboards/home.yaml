@@ -939,7 +939,8 @@ views:
               name: הגדרות מד החשמל
               icon: mdi:shield-lock
               state_content: state
-              tap_action: { action: toggle }
+              tap_action: { action: more-info }   # נפתח חלון עם שדה קוד
+              icon_tap_action: { action: more-info }
           - type: conditional
             conditions:
               - { condition: state, entity: input_boolean.energy_settings_unlocked, state: "on" }
