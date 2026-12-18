@@ -84,6 +84,7 @@ Local Calendar (או Google Calendar) עם כרטיס יומן בדשבורד.
 - HA מוחק `class` מ-HTML בכרטיסי markdown – לעצב לפי סוג התגית.
 
 ## מה נבנה ומה הוחלט (עדכון)
+- רקע: תמונת משפחה `/config/www/family_bg.jpg` – **רק על ה-Pi, לא ב-git** (פרטי). סרגל הלשוניות והכרטיסים = בועות זכוכית שקופות.
 - סגנון: ערכת נושא **Glass Home** (`themes/glass_home.yaml`) – זכוכית חלבית עם נגיעות חמות, בהיר + כהה.
   טשטוש ואנימציות דרך **card-mod** (Marketplace – החנות המובנית שהחליפה את HACS; הקבצים ב-`/local/community/`). האנימציות מוגדרות פעם אחת בראש `dashboards/home.yaml`
   (`x-animations`) ומשמשות דרך YAML anchors: תריס (חלון עם שלבים זזים), אור (זוהר), מזגן (מאוורר מסתובב),

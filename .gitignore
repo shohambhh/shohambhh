@@ -22,3 +22,6 @@ tts/
 backups/
 zigbee2mqtt/
 __pycache__/
+
+# תמונה פרטית – רק על ה-Pi
+homeassistant/www/family_bg.jpg
