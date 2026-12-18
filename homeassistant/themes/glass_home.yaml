@@ -41,6 +41,10 @@ Glass Home:
       ha-card-border-color: "rgba(255, 255, 255, 0.75)"
       ha-card-box-shadow: "0 8px 32px rgba(60, 50, 40, 0.08)"
       badge-background-color: "rgba(255, 255, 255, 0.55)"
+      # חלונות קופצים (תפריט מזגן וכו') – רקע אטום כדי שיהיה קריא
+      ha-dialog-surface-background: "rgba(250, 247, 243, 0.97)"
+      mdc-theme-surface: "#FAF7F3"
+      dialog-backdrop-filter: "blur(6px)"
       ha-badge-border-color: "rgba(255, 255, 255, 0.8)"
 
       primary-text-color: "#2B2622"
@@ -88,6 +92,9 @@ Glass Home:
       ha-card-border-color: "rgba(255, 255, 255, 0.12)"
       ha-card-box-shadow: "0 8px 32px rgba(0, 0, 0, 0.35)"
       badge-background-color: "rgba(255, 255, 255, 0.08)"
+      ha-dialog-surface-background: "rgba(30, 32, 39, 0.97)"
+      mdc-theme-surface: "#1E2027"
+      dialog-backdrop-filter: "blur(6px)"
       ha-badge-border-color: "rgba(255, 255, 255, 0.12)"
 
       primary-text-color: "#F3EEE9"

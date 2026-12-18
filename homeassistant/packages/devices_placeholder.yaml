@@ -212,7 +212,7 @@ template:
   # ---------- מזגנים (הדגמה): כמו SmartIR – כל המצבים, עוצמת מאוורר ותנודה ----------
   #  מצב "אופטימי": המזגן זוכר מה בחרו. SmartIR (Broadlink) יחליף אותם עם אותו entity_id.
   - climate:
-      - name: "AC Central"
+      - name: 'מזגן מרכזי'
         unique_id: demo_tpl_ac_central
         default_entity_id: climate.ac_central
         optimistic: true
@@ -230,7 +230,7 @@ template:
         set_fan_mode: [ { delay: 0 } ]
         set_swing_mode: [ { delay: 0 } ]
         set_temperature: [ { delay: 0 } ]
-      - name: "AC Parents"
+      - name: 'מזגן יחידת הורים'
         unique_id: demo_tpl_ac_parents
         default_entity_id: climate.ac_parents
         optimistic: true
@@ -248,7 +248,7 @@ template:
         set_fan_mode: [ { delay: 0 } ]
         set_swing_mode: [ { delay: 0 } ]
         set_temperature: [ { delay: 0 } ]
-      - name: "AC Bedroom"
+      - name: 'מזגן החדר של שוהם'
         unique_id: demo_tpl_ac_bedroom
         default_entity_id: climate.ac_bedroom
         optimistic: true
@@ -266,7 +266,7 @@ template:
         set_fan_mode: [ { delay: 0 } ]
         set_swing_mode: [ { delay: 0 } ]
         set_temperature: [ { delay: 0 } ]
-      - name: "AC Mamad"
+      - name: 'מזגן ממ"ד'
         unique_id: demo_tpl_ac_mamad
         default_entity_id: climate.ac_mamad
         optimistic: true
