@@ -3,6 +3,8 @@
 #  כל ההגדרות נערכות מהדשבורד (לשונית "שבת"). לכל תזמון יש מתג הפעלה
 #  ותפריט (חץ) עם השעה והבחירות שלו.
 #   - כיבוי אורות בשעה X / הדלקת אורות בשעה Y – בוחרים מנורות לפי חדרים
+#     מנורה שנבחרה בהדלקה ולא בכיבוי = "קבועה": נדלקת בכניסת שבת, ואם כובתה
+#     בטעות במתג – נדלקת שוב אחרי דקה
 #   - דוד בשבת (לפי עונה) – שעה ומשך
 #   - מזגן מרכזי – מצב, טמפרטורה, שעת הפעלה ושעת כיבוי
 #   - תריס סלון – שעת פתיחה
@@ -90,6 +92,23 @@ script:
     sequence:
       - action: input_boolean.turn_on
         target: { entity_id: input_boolean.shabbat_mode }
+      # מנורות "קבועות" – נבחרו בהדלקה ולא בכיבוי: דולקות כל השבת
+      - variables:
+          constant: >-
+            {%- set ns = namespace(l=[]) -%}
+            {%- for r in ['living_room','dining','kitchen','hallway','guest_toilet','main_bathroom','laundry',
+                          'parents_bedroom','parents_bathroom','bedroom','mamad','garden','sun_balcony']
+                if is_state('input_boolean.shabbat_on_' ~ r, 'on') and is_state('input_boolean.shabbat_off_' ~ r, 'off') -%}
+              {%- set ns.l = ns.l + ['light.' ~ r] -%}
+            {%- endfor -%}
+            {{ ns.l }}
+      - if:
+          - condition: template
+            value_template: "{{ constant | count > 0 }}"
+        then:
+          - action: light.turn_on
+            target: { entity_id: "{{ constant }}" }
+            continue_on_error: true
       - action: switch.turn_off
         target: { entity_id: switch.boiler }
         continue_on_error: true
@@ -146,6 +165,42 @@ automation:
         state: "on"
     actions:
       - action: script.shabbat_end
+
+  # ---- מנורה קבועה שכובתה בטעות במתג – נדלקת שוב אחרי דקה ----
+  - id: shabbat_keep_lights_on
+    alias: "Shabbat - Keep Constant Lights On"
+    description: "בשבת: מנורה שנבחרה בהדלקה ולא בכיבוי נשארת דלוקה – אם כובתה, נדלקת שוב אחרי דקה"
+    mode: parallel
+    triggers:
+      - trigger: state
+        entity_id:
+          - light.living_room
+          - light.dining
+          - light.kitchen
+          - light.hallway
+          - light.guest_toilet
+          - light.main_bathroom
+          - light.laundry
+          - light.parents_bedroom
+          - light.parents_bathroom
+          - light.bedroom
+          - light.mamad
+          - light.garden
+          - light.sun_balcony
+        from: "on"
+        to: "off"
+        for: { minutes: 1 }
+    conditions:
+      - condition: state
+        entity_id: input_boolean.shabbat_mode
+        state: "on"
+      - condition: template
+        value_template: >-
+          {% set r = trigger.to_state.object_id %}
+          {{ is_state('input_boolean.shabbat_on_' ~ r, 'on') and is_state('input_boolean.shabbat_off_' ~ r, 'off') }}
+    actions:
+      - action: light.turn_on
+        target: { entity_id: "{{ trigger.entity_id }}" }
 
   # ---- התזמונים בשבת ----
   - id: shabbat_schedule

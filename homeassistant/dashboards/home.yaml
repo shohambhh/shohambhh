@@ -1263,6 +1263,17 @@ views:
                   entities:
                     - entity: input_datetime.shabbat_lights_on_time
                       name: להדליק בשעה
+                - type: markdown
+                  content: >-
+                    {%- set names = {'living_room':'סלון','dining':'פינת אוכל','kitchen':'מטבח','hallway':'פרוזדור','guest_toilet':'שירותים',
+                       'main_bathroom':'שירותים ראשי','laundry':'חדר כביסה','parents_bedroom':'חדר שינה הורים','parents_bathroom':'שירותים הורים',
+                       'bedroom':'החדר של שוהם','mamad':'ממ"ד','garden':'גינה','sun_balcony':'מרפסת שמש'} -%}
+                    {%- set ns = namespace(l=[]) -%}
+                    {%- for r, n in names.items() if is_state('input_boolean.shabbat_on_' ~ r, 'on') and is_state('input_boolean.shabbat_off_' ~ r, 'off') -%}
+                      {%- set ns.l = ns.l + [n] -%}
+                    {%- endfor -%}
+                    💡 **דולקות כל השבת:** {{ ns.l | join(', ') if ns.l else 'אין' }}<br>
+                    <small>מנורה שמסומנת כאן ולא בכיבוי – נדלקת בכניסת שבת, ואם כיבו אותה במתג היא נדלקת שוב אחרי דקה.</small>
                 - type: horizontal-stack
                   cards:
                   - type: entities
