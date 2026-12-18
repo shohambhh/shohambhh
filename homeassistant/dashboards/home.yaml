@@ -1796,18 +1796,18 @@ views:
                     <small>הסדר = הסדר שבו סימנת. ⏱ = נכבית {{ states('input_number.away_light_delay') | int }} שנ' אחרי הקודמת; השאר – מיד בתורן.</small>
           - type: tile
             entity: input_boolean.away_ac_off
-            name: לכבות מזגנים
+            name: מזגנים
             icon: mdi:air-conditioner
             tap_action: { action: toggle }
             icon_tap_action: { action: toggle }
-            grid_options: { columns: 12 }
+            grid_options: { columns: 6 }
           - type: tile
             entity: input_boolean.away_boiler_off
-            name: לכבות דוד ותנורים
+            name: דוד ותנורים
             icon: mdi:water-boiler-off
             tap_action: { action: toggle }
             icon_tap_action: { action: toggle }
-            grid_options: { columns: 12 }
+            grid_options: { columns: 6 }
           - type: tile
             entity: input_boolean.away_close_shutters
             name: לסגור תריסים
