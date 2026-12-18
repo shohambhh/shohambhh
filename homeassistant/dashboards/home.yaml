@@ -116,7 +116,6 @@ views:
             heading: היום
             icon: mdi:calendar-heart
           - type: markdown
-            text_only: true
             content: >
               <center>
               <h1>{{ now().strftime('%H:%M') }}</h1>
@@ -920,7 +919,6 @@ views:
             heading: זמני השבוע
             icon: mdi:star-david
           - type: markdown
-            text_only: true
             content: >
               <center>
               <h1>{{ now().strftime('%H:%M') }}</h1>
@@ -1164,7 +1162,6 @@ views:
       - type: grid
         cards:
           - type: markdown
-            text_only: true
             content: >
               <center>
               <h1>{{ now().strftime('%H:%M') }}</h1>
