@@ -1012,7 +1012,7 @@ views:
           - type: history-graph
             title: מתח לפי פאזה – 24 שעות
             hours_to_show: 24
-            grid_options: { columns: 12, rows: 4 }
+            grid_options: { columns: 12, rows: 7 }
             entities:
               - { entity: sensor.grid_voltage_a, name: A }
               - { entity: sensor.grid_voltage_b, name: B }
@@ -1050,7 +1050,7 @@ views:
             chart_type: bar
             period: day
             days_to_show: 14
-            grid_options: { columns: 12, rows: 4 }
+            grid_options: { columns: 12, rows: 6 }
           - type: entities
             title: תעריף (חברת החשמל)
             show_header_toggle: false
