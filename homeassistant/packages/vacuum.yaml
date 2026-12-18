@@ -37,10 +37,12 @@ script:
         input_boolean.vacuum_room_parents: 5
         input_boolean.vacuum_room_shoham: 6
         input_boolean.vacuum_room_mamad: 7
-      selected: >-
-        {{ room_segments.keys() | select('is_state', 'on') | list }}
       segments: >-
-        {{ selected | map('extract', room_segments) | list }}
+        {%- set ns = namespace(l=[]) -%}
+        {%- for room, seg in room_segments.items() if is_state(room, 'on') -%}
+          {%- set ns.l = ns.l + [seg] -%}
+        {%- endfor -%}
+        {{ ns.l }}
       repeats: >-
         {{ {'פעם אחת': 1, 'פעמיים': 2, 'שלוש פעמים': 3}[states('input_select.vacuum_repeats')] | default(1) }}
     sequence:

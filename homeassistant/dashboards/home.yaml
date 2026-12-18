@@ -380,7 +380,7 @@ views:
             features:
               - type: cover-open-close
               - type: cover-position
-            grid_options: { columns: 12, rows: 4 }
+            grid_options: { columns: 12, rows: 5 }
             card_mod: *anim_cover
       - type: grid
         cards:
@@ -422,7 +422,7 @@ views:
             icon: mdi:water-boiler
             vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 6, rows: 3 }
+            grid_options: { columns: 6, rows: 4 }
             card_mod: *anim_heat
           - type: tile
             entity: switch.heater_main_bathroom
@@ -430,7 +430,7 @@ views:
             icon: mdi:radiator
             vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 6, rows: 3 }
+            grid_options: { columns: 6, rows: 4 }
             card_mod: *anim_heat
       - type: grid
         cards:
