@@ -52,31 +52,30 @@ x-animations:
       {% endif %}
       @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
   climate_compact: &anim_climate_compact
-    # כרטיס מזגן מצומצם: חץ בצד – לחיצה פותחת את כל האפשרויות (מצב, עוצמה, תנודה, טמפ')
+    # חלק המתג של כרטיס המזגן (הצד של החץ ישר, כדי שיתחבר לחץ)
     style: |
-      ha-card { position: relative; }
-      ha-card::after {
-        content: ''; position: absolute; top: 50%; inset-inline-end: 14px;
-        width: 24px; height: 24px; margin-top: -12px; pointer-events: none;
-        background-color: var(--secondary-text-color);
-        -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M15.41 16.58 10.83 12l4.58-4.59L14 6l-6 6 6 6z'/></svg>") center / contain no-repeat;
-        mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M15.41 16.58 10.83 12l4.58-4.59L14 6l-6 6 6 6z'/></svg>") center / contain no-repeat;
-      }
+      ha-card { height: 100%; border-start-end-radius: 0 !important; border-end-end-radius: 0 !important; border-inline-end: 0 !important; }
       {% if not is_state(config.entity, 'off') %}
       ha-tile-icon { animation: spin 2.4s linear infinite; }
-      ha-card { box-shadow: 0 0 0 1px rgba(79,163,199,.35), 0 10px 32px rgba(79,163,199,.22) !important; }
+      ha-card { background: rgba(79,163,199,.22) !important; }
       {% endif %}
       @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
-  ac_power: &ac_power
+  ac_arrow: &ac_arrow
+    # החץ: חלק מאותו כרטיס, פותח את התפריט
     style: |
-      ha-card { display: flex; align-items: center; justify-content: center; }
-      ha-state-icon { --mdc-icon-size: 26px; }
+      ha-card { height: 100%; display: flex; align-items: center; justify-content: center; padding: 0 !important;
+                border-start-start-radius: 0 !important; border-end-start-radius: 0 !important;
+                border-inline-start: 1px solid var(--divider-color) !important; }
+      ha-state-icon { --mdc-icon-size: 26px; color: var(--secondary-text-color) !important; }
       {% if not is_state(config.entity, 'off') %}
-      ha-card { background: rgba(95, 163, 115, .30) !important; box-shadow: 0 0 0 1px rgba(95,163,115,.55), 0 8px 24px rgba(95,163,115,.25) !important; }
-      ha-state-icon { color: #3F9A5C !important; }
-      {% else %}
-      ha-state-icon { color: var(--secondary-text-color) !important; }
+      ha-card { background: rgba(79,163,199,.22) !important; }
       {% endif %}
+  ac_stack: &ac_stack
+    style: |
+      #root { gap: 0 !important; height: 100%; }
+      #root > * { margin: 0 !important; }
+      #root > *:first-child { flex: 1 1 auto !important; }
+      #root > *:last-child { flex: 0 0 56px !important; }
   heat: &anim_heat
     style: |
       {% if is_state(config.entity, 'on') %}
@@ -360,25 +359,27 @@ views:
             tap_action: { action: toggle }
             grid_options: { columns: 6, rows: 2 }
             card_mod: *anim_light
-          - type: tile
-            entity: climate.ac_central
-            name: מזגן מרכזי
-            icon: mdi:air-conditioner
-            state_content: [state, temperature, fan_mode]
-            tap_action: { action: more-info }       # פותח את כל האפשרויות
-            icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
-            grid_options: { columns: 9 }
-            card_mod: *anim_climate_compact
-          # כפתור הדלקה/כיבוי מהיר – בלי להיכנס לתפריט
-          - type: button
-            entity: climate.ac_central
-            name: הפעלה
-            show_name: false
-            icon: mdi:power
-            tap_action: { action: toggle }
-            hold_action: { action: more-info }
-            grid_options: { columns: 3, rows: 1 }
-            card_mod: *ac_power
+          # מזגן: לחיצה על הכרטיס = הדלקה/כיבוי, לחיצה על החץ = תפריט מלא (מצב, עוצמה, תנודה, טמפ')
+          - type: horizontal-stack
+            grid_options: { columns: 12, rows: 1 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: climate.ac_central
+                name: מזגן מרכזי
+                icon: mdi:air-conditioner
+                state_content: [state, temperature, fan_mode]
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                hold_action: { action: more-info }
+                card_mod: *anim_climate_compact
+              - type: button
+                entity: climate.ac_central
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-left
+                tap_action: { action: more-info }
+                card_mod: *ac_arrow
           - type: tile
             entity: cover.living_room_shutter
             name: תריס סלון
@@ -480,25 +481,27 @@ views:
             tap_action: { action: toggle }
             grid_options: { columns: 6 }
             card_mod: *anim_heat
-          - type: tile
-            entity: climate.ac_parents
-            name: מזגן יחידת הורים
-            icon: mdi:air-conditioner
-            state_content: [state, temperature, fan_mode]
-            tap_action: { action: more-info }       # פותח את כל האפשרויות
-            icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
-            grid_options: { columns: 9 }
-            card_mod: *anim_climate_compact
-          # כפתור הדלקה/כיבוי מהיר – בלי להיכנס לתפריט
-          - type: button
-            entity: climate.ac_parents
-            name: הפעלה
-            show_name: false
-            icon: mdi:power
-            tap_action: { action: toggle }
-            hold_action: { action: more-info }
-            grid_options: { columns: 3, rows: 1 }
-            card_mod: *ac_power
+          # מזגן: לחיצה על הכרטיס = הדלקה/כיבוי, לחיצה על החץ = תפריט מלא (מצב, עוצמה, תנודה, טמפ')
+          - type: horizontal-stack
+            grid_options: { columns: 12, rows: 1 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: climate.ac_parents
+                name: מזגן יחידת הורים
+                icon: mdi:air-conditioner
+                state_content: [state, temperature, fan_mode]
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                hold_action: { action: more-info }
+                card_mod: *anim_climate_compact
+              - type: button
+                entity: climate.ac_parents
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-left
+                tap_action: { action: more-info }
+                card_mod: *ac_arrow
           - type: tile
             entity: cover.parents_shutter
             name: תריס חדר הורים
@@ -527,25 +530,27 @@ views:
             tap_action: { action: toggle }
             grid_options: { columns: 12, rows: 2 }
             card_mod: *anim_light
-          - type: tile
-            entity: climate.ac_bedroom
-            name: מזגן
-            icon: mdi:air-conditioner
-            state_content: [state, temperature, fan_mode]
-            tap_action: { action: more-info }       # פותח את כל האפשרויות
-            icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
-            grid_options: { columns: 9 }
-            card_mod: *anim_climate_compact
-          # כפתור הדלקה/כיבוי מהיר – בלי להיכנס לתפריט
-          - type: button
-            entity: climate.ac_bedroom
-            name: הפעלה
-            show_name: false
-            icon: mdi:power
-            tap_action: { action: toggle }
-            hold_action: { action: more-info }
-            grid_options: { columns: 3, rows: 1 }
-            card_mod: *ac_power
+          # מזגן: לחיצה על הכרטיס = הדלקה/כיבוי, לחיצה על החץ = תפריט מלא (מצב, עוצמה, תנודה, טמפ')
+          - type: horizontal-stack
+            grid_options: { columns: 12, rows: 1 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: climate.ac_bedroom
+                name: מזגן
+                icon: mdi:air-conditioner
+                state_content: [state, temperature, fan_mode]
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                hold_action: { action: more-info }
+                card_mod: *anim_climate_compact
+              - type: button
+                entity: climate.ac_bedroom
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-left
+                tap_action: { action: more-info }
+                card_mod: *ac_arrow
           - type: tile
             entity: cover.bedroom_shutter
             name: תריס
@@ -574,25 +579,27 @@ views:
             tap_action: { action: toggle }
             grid_options: { columns: 12, rows: 2 }
             card_mod: *anim_light
-          - type: tile
-            entity: climate.ac_mamad
-            name: מזגן ממ"ד
-            icon: mdi:air-conditioner
-            state_content: [state, temperature, fan_mode]
-            tap_action: { action: more-info }       # פותח את כל האפשרויות
-            icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
-            grid_options: { columns: 9 }
-            card_mod: *anim_climate_compact
-          # כפתור הדלקה/כיבוי מהיר – בלי להיכנס לתפריט
-          - type: button
-            entity: climate.ac_mamad
-            name: הפעלה
-            show_name: false
-            icon: mdi:power
-            tap_action: { action: toggle }
-            hold_action: { action: more-info }
-            grid_options: { columns: 3, rows: 1 }
-            card_mod: *ac_power
+          # מזגן: לחיצה על הכרטיס = הדלקה/כיבוי, לחיצה על החץ = תפריט מלא (מצב, עוצמה, תנודה, טמפ')
+          - type: horizontal-stack
+            grid_options: { columns: 12, rows: 1 }
+            card_mod: *ac_stack
+            cards:
+              - type: tile
+                entity: climate.ac_mamad
+                name: מזגן ממ"ד
+                icon: mdi:air-conditioner
+                state_content: [state, temperature, fan_mode]
+                tap_action: { action: toggle }
+                icon_tap_action: { action: toggle }
+                hold_action: { action: more-info }
+                card_mod: *anim_climate_compact
+              - type: button
+                entity: climate.ac_mamad
+                show_name: false
+                show_state: false
+                icon: mdi:chevron-left
+                tap_action: { action: more-info }
+                card_mod: *ac_arrow
           - type: heading
             heading: חוץ
             icon: mdi:tree
