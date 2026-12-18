@@ -86,8 +86,8 @@ views:
     path: home
     icon: mdi:home-heart
     type: sections
-    max_columns: 4
-    dense_section_placement: false   # הסדר כמו בקובץ: היום | יומן+מזג אוויר | חשמל
+    max_columns: 3                   # 3 עמודות בכל מסך רחב (מחשב/טאבלט) – הפריסה זהה ואין חללים
+    dense_section_placement: false   # הסדר: היום | יומן+מזג אוויר, ולמטה פס חשמל לכל הרוחב
     badges:
       - { type: entity, entity: input_boolean.shabbat_mode, name: מצב שבת, show_name: true, tap_action: { action: toggle } }
       - { type: entity, entity: zone.home, name: בבית, show_name: true }
@@ -243,6 +243,7 @@ views:
             forecast_type: daily
             grid_options: { columns: full }
       - type: grid
+        column_span: 3          # פס לכל הרוחב בתחתית: מד הספק + 3 אריחים באותו גובה
         cards:
           - type: heading
             heading: חשמל
@@ -272,6 +273,7 @@ views:
             min: 0
             max: 12000
             needle: true
+            grid_options: { columns: 12, rows: 4 }
             segments:
               - { from: 0,    color: "#6FB383" }
               - { from: 4000, color: "#F2A65A" }
@@ -280,16 +282,19 @@ views:
           - type: tile
             entity: sensor.cost_today
             name: עלות היום
-            grid_options: { columns: 6 }
+            vertical: true
+            grid_options: { columns: 12, rows: 2 }
           - type: tile
             entity: sensor.bill_month_so_far
             name: חשבון החודש עד כה
-            grid_options: { columns: 6 }
+            vertical: true
+            grid_options: { columns: 12, rows: 2 }
           - type: tile
             entity: sensor.bill_month_projected
             name: צפי לסוף החודש
             icon: mdi:crystal-ball
-            grid_options: { columns: 12 }
+            vertical: true
+            grid_options: { columns: 24, rows: 2 }
 
   - title: חדרים
     path: rooms
