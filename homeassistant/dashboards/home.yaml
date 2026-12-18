@@ -151,13 +151,15 @@ views:
             name: הדלקת נרות
             icon: mdi:candle
             state_content: time
-            grid_options: { columns: 6 }
+            vertical: true
+            grid_options: { columns: 6, rows: 2 }
           - type: tile
             entity: sensor.havdalah
             name: הבדלה
             icon: mdi:glass-wine
             state_content: time
-            grid_options: { columns: 6 }
+            vertical: true
+            grid_options: { columns: 6, rows: 2 }
           # ---- מה יש לי היום: שורה אחת (יש/אין, כמה, מה הבא). לחיצה פותחת את הרשימה ----
           #      הנתונים מ-sensor.today_agenda (packages/calendar.yaml), מתעדכן כל 2 דקות.
           #      HA מוחק class מה-HTML, לכן העיצוב לפי סוג התגית: s = אירוע שעבר, mark = עכשיו.
