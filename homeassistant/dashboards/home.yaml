@@ -140,7 +140,7 @@ views:
               {%- set s = e.start | as_datetime | as_local -%}{%- set en = e.end | as_datetime | as_local -%}
               {%- set past = en < now() -%}{%- set live = s <= now() < en -%}
               {%- endif -%}
-              <li>{% if past %}<i>{% endif %}<b>{{ 'כל היום' if allday else s.strftime('%H:%M') }}</b><span>{{ e.summary }}{% if e.location %}<br><small>{{ e.location }}</small>{% endif %}</span>{% if live %}<mark>עכשיו</mark>{% endif %}{% if past %}</i>{% endif %}</li>
+              <li>{% if past %}<i>{% endif %}<b>{{ 'כל היום' if allday else s.strftime('%H:%M') }}</b><span>{{ e.summary }}{% if e.get('location') %}<br><small>{{ e.location }}</small>{% endif %}</span>{% if live %}<mark>עכשיו</mark>{% endif %}{% if past %}</i>{% endif %}</li>
               {%- endfor -%}
               </ul>
               {%- endif -%}
