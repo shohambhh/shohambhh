@@ -194,3 +194,53 @@ automation:
           message: >
             מתח: A {{ states('sensor.grid_voltage_a') }}V · B {{ states('sensor.grid_voltage_b') }}V · C {{ states('sensor.grid_voltage_c') }}V
             | זרם: A {{ states('sensor.grid_current_a') }}A · B {{ states('sensor.grid_current_b') }}A · C {{ states('sensor.grid_current_c') }}A
+
+  # ---- התראות מהמד עצמו (EARU): תקלה שהמד זיהה, וניתוק החשמל ע"י הממסר ----
+  - id: grid_meter_alert
+    alias: "Grid - Meter Fault / Breaker Alert"
+    description: "התראה לטלפון: תקלה שמד החשמל זיהה, או שהממסר שלו ניתק את החשמל"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: sensor.grid_fault
+        id: fault
+      - trigger: state
+        entity_id: switch.grid_breaker
+        from: "on"
+        to: "off"
+        id: breaker
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.id == 'breaker' or
+             trigger.to_state.state not in ['תקין', 'none', 'normal', '0', '', 'unknown', 'unavailable'] }}
+    actions:
+      - variables:
+          fault_names:
+            short_circuit_alarm: "קצר"
+            surge_alarm: "נחשול מתח"
+            overload_alarm: "עומס יתר"
+            leakage_alarm: "זליגת זרם"
+            temp_alarm: "טמפרטורה גבוהה"
+            fire_alarm: "התראת אש"
+            high_power_alarm: "הספק גבוה"
+            self_test_alarm: "בדיקה עצמית"
+            ov_cr: "זרם יתר"
+            unbalance_alarm: "חוסר איזון"
+            ov_vol: "מתח גבוה"
+            undervoltage_alarm: "מתח נמוך"
+            overvoltage_alarm: "מתח גבוה"
+            miss_phase_alarm: "נפילת פאזה"
+            outage_alarm: "הפסקת חשמל"
+            magnetism_alarm: "שדה מגנטי"
+            credit_alarm: "יתרה נמוכה"
+            no_balance: "אין יתרה"
+      - action: script.notify_phones
+        data:
+          title: >-
+            {{ '🔌 מד החשמל ניתק את החשמל' if trigger.id == 'breaker'
+               else '⚠️ תקלה במד החשמל: ' ~ fault_names.get(trigger.to_state.state, trigger.to_state.state) }}
+          message: >-
+            {% if trigger.id == 'breaker' %}הממסר במד פתח את המעגל{% if is_state('switch.grid_auto_reclose', 'on') %} – חיבור חוזר אוטומטי פעיל{% endif %}.
+            {% endif %}מתח: A {{ states('sensor.grid_voltage_a') }}V · B {{ states('sensor.grid_voltage_b') }}V · C {{ states('sensor.grid_voltage_c') }}V
+            | זרם: A {{ states('sensor.grid_current_a') }}A · B {{ states('sensor.grid_current_b') }}A · C {{ states('sensor.grid_current_c') }}A

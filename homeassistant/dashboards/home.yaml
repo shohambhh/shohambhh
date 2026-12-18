@@ -952,6 +952,29 @@ views:
             name: חוסר איזון
             grid_options: { columns: 6 }
             card_mod: *anim_alert
+          # ---- מהמד עצמו: תקלה שזוהתה + מוני תקלות ----
+          - type: tile
+            entity: sensor.grid_fault
+            name: מצב המד
+            grid_options: { columns: 12 }
+            card_mod:
+              style: |
+                {% if states(config.entity) not in ['תקין', 'none', 'normal', '0', ''] %}
+                ha-card { animation: alarm 1.4s ease-in-out infinite; }
+                ha-tile-icon { --tile-color: #D9543A; }
+                {% endif %}
+                @keyframes alarm {
+                  0%, 100% { box-shadow: 0 0 0 1px rgba(217,84,58,.5), 0 0 0 0 rgba(217,84,58,.5); }
+                  50%      { box-shadow: 0 0 0 1px rgba(217,84,58,.8), 0 0 0 10px rgba(217,84,58,0); }
+                }
+          - type: tile
+            entity: sensor.grid_overcurrent_count
+            name: זרם יתר (פעמים)
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.grid_lost_current_count
+            name: נפילות זרם (פעמים)
+            grid_options: { columns: 6 }
           # ---- הגדרות המכשיר (כיול, ספים, תעריף) – נעול בקוד, נפתח ל-5 דקות ----
           # נעול: לחיצה מבקשת קוד. פתוח: כפתור "נעל עכשיו" (בלי קוד) + ננעל לבד אחרי 5 דקות
           - type: conditional
@@ -991,7 +1014,28 @@ views:
                   name: מתח נמוך מתחת
                 - entity: input_number.grid_imbalance_amps
                   name: הפרש זרמים מעל
-                # כיול המד עצמו (מקדמי מתח/זרם/הספק) – יתווסף כאן אחרי חיבור ה-EARU
+                - type: section
+                  label: כיול המד (EARU)
+                - entity: number.grid_voltage_multiplier
+                  name: מקדם מתח
+                - entity: number.grid_current_multiplier
+                  name: מקדם זרם
+                - type: section
+                  label: חיבור חוזר והפסקת חשמל
+                - entity: switch.grid_auto_reclose
+                  name: חיבור חוזר אוטומטי
+                - entity: number.grid_auto_reset_wait
+                  name: המתנה לפני חיבור חוזר
+                - entity: number.grid_auto_reset_limit
+                  name: מקסימום חיבורים חוזרים
+                - entity: number.grid_voltage_recovery_delay
+                  name: השהיית חזרה ממתח חריג
+                - entity: number.grid_overcurrent_recovery_delay
+                  name: השהיית חזרה מזרם יתר
+                - entity: number.grid_power_on_delay
+                  name: השהיה בעלייה
+                - entity: select.grid_initial_state
+                  name: מצב אחרי הפסקת חשמל
                 - type: section
                   label: תעריף חברת החשמל
                 - entity: input_number.electricity_rate

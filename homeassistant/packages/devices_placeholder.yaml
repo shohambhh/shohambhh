@@ -53,9 +53,20 @@
 #  | מד אנרגיה – הספק כולל         | sensor.grid_power                           |
 #  | מד אנרגיה – צריכה (kWh)       | sensor.grid_energy_import                   |
 #  | מד אנרגיה – החזרה לרשת (kWh)  | sensor.grid_energy_export                   |
+#  | מד אנרגיה – כיול מתח / זרם    | number.grid_voltage_multiplier / number.grid_current_multiplier |
+#  | מד אנרגיה – חיבור חוזר אוטו'   | switch.grid_auto_reclose                    |
+#  | מד אנרגיה – השהיות חזרה       | number.grid_voltage_recovery_delay / _overcurrent_recovery_delay / grid_power_on_delay |
+#  | מד אנרגיה – איפוס אוטו' (המתנה/פעמים) | number.grid_auto_reset_wait / number.grid_auto_reset_limit |
+#  | מד אנרגיה – מצב אחרי הפסקת חשמל | select.grid_initial_state (off / on / memory) |
+#  | מד אנרגיה – מוני תקלות        | sensor.grid_overcurrent_count / sensor.grid_lost_current_count |
+#  | מד אנרגיה – תקלה (DP 9)       | sensor.grid_fault  ("תקין" או שם התקלה)      |
+#  | מד אנרגיה – ממסר ניתוק (DP 16) | switch.grid_breaker (לא מוצג – רק להתראה)   |
+#  |   (Tuya Local, פרופיל earu_eaemp3c100_energymeter – לבדוק שמות אחרי הצימוד)   |
 # ============================================================
 
 input_boolean:
+  demo_grid_auto_reclose: { name: "דמו – חיבור חוזר אוטומטי" }
+  demo_grid_breaker: { name: "דמו – ממסר מד החשמל" }
   demo_light_living_room: { name: "דמו – סלון" }
   demo_light_kitchen: { name: "דמו – מטבח" }
   demo_light_dining: { name: "דמו – פינת אוכל" }
@@ -78,6 +89,15 @@ input_boolean:
   demo_tv_mute: { name: "דמו – השתקת טלוויזיה" }
 
 input_number:
+  demo_grid_voltage_multiplier: { name: "דמו – כיול מתח", min: 0, max: 9999, step: 1 }
+  demo_grid_current_multiplier: { name: "דמו – כיול זרם", min: 0, max: 9999, step: 1 }
+  demo_grid_voltage_recovery_delay: { name: "דמו – השהיית חזרה ממתח חריג", min: 1, max: 9999, step: 1, unit_of_measurement: "s" }
+  demo_grid_overcurrent_recovery_delay: { name: "דמו – השהיית חזרה מזרם יתר", min: 1, max: 9999, step: 1, unit_of_measurement: "s" }
+  demo_grid_power_on_delay: { name: "דמו – השהיה בעלייה", min: 1, max: 9999, step: 1, unit_of_measurement: "s" }
+  demo_grid_auto_reset_wait: { name: "דמו – המתנה לפני חיבור חוזר", min: 1, max: 99, step: 1, unit_of_measurement: "s" }
+  demo_grid_auto_reset_limit: { name: "דמו – מקסימום חיבורים חוזרים", min: 1, max: 30, step: 1 }
+  demo_grid_overcurrent_count: { name: "דמו – מונה זרם יתר", min: 0, max: 999, step: 1 }
+  demo_grid_lost_current_count: { name: "דמו – מונה נפילות זרם", min: 0, max: 999, step: 1 }
   demo_shutter_living_room: { name: "דמו – תריס סלון", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
   demo_shutter_parents: { name: "דמו – תריס חדר הורים", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
   demo_shutter_bedroom: { name: "דמו – תריס חדר שינה", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
@@ -86,6 +106,12 @@ input_number:
   demo_tv_volume: { name: "דמו – ווליום טלוויזיה", min: 0, max: 1, step: 0.02 }
 
 input_select:
+  demo_grid_initial_state:
+    name: "דמו – מצב אחרי הפסקת חשמל"
+    options: ["off", "on", "memory"]
+  demo_grid_fault:
+    name: "דמו – תקלה במד"
+    options: ["תקין", "short_circuit_alarm", "overload_alarm", "overvoltage_alarm", "undervoltage_alarm", "leakage_alarm", "outage_alarm"]
   demo_tv_app:
     name: "דמו – אפליקציה בטלוויזיה"
     options: ["Google TV", "Televizo", "מוזיקה"]
@@ -466,6 +492,131 @@ template:
         state: "0"
 
 # צריכה מצטברת (kWh) מתוך ההספק המדומה – כמו שהמד האמיתי ידווח
+  # ---------- מד אנרגיה EARU – הגדרות, מונים ותקלה (הדגמה) ----------
+  - number:
+      - name: "Grid Voltage Multiplier"
+        unique_id: demo_grid_voltage_multiplier_number
+        default_entity_id: number.grid_voltage_multiplier
+        min: 0
+        max: 9999
+        step: 1
+        state: "{{ states('input_number.demo_grid_voltage_multiplier') | float(0) }}"
+        set_value:
+          - action: input_number.set_value
+            target: { entity_id: input_number.demo_grid_voltage_multiplier }
+            data: { value: "{{ value }}" }
+      - name: "Grid Current Multiplier"
+        unique_id: demo_grid_current_multiplier_number
+        default_entity_id: number.grid_current_multiplier
+        min: 0
+        max: 9999
+        step: 1
+        state: "{{ states('input_number.demo_grid_current_multiplier') | float(0) }}"
+        set_value:
+          - action: input_number.set_value
+            target: { entity_id: input_number.demo_grid_current_multiplier }
+            data: { value: "{{ value }}" }
+      - name: "Grid Voltage Recovery Delay"
+        unique_id: demo_grid_voltage_recovery_delay_number
+        default_entity_id: number.grid_voltage_recovery_delay
+        min: 1
+        max: 9999
+        step: 1
+        unit_of_measurement: "s"
+        state: "{{ states('input_number.demo_grid_voltage_recovery_delay') | float(0) }}"
+        set_value:
+          - action: input_number.set_value
+            target: { entity_id: input_number.demo_grid_voltage_recovery_delay }
+            data: { value: "{{ value }}" }
+      - name: "Grid Overcurrent Recovery Delay"
+        unique_id: demo_grid_overcurrent_recovery_delay_number
+        default_entity_id: number.grid_overcurrent_recovery_delay
+        min: 1
+        max: 9999
+        step: 1
+        unit_of_measurement: "s"
+        state: "{{ states('input_number.demo_grid_overcurrent_recovery_delay') | float(0) }}"
+        set_value:
+          - action: input_number.set_value
+            target: { entity_id: input_number.demo_grid_overcurrent_recovery_delay }
+            data: { value: "{{ value }}" }
+      - name: "Grid Power On Delay"
+        unique_id: demo_grid_power_on_delay_number
+        default_entity_id: number.grid_power_on_delay
+        min: 1
+        max: 9999
+        step: 1
+        unit_of_measurement: "s"
+        state: "{{ states('input_number.demo_grid_power_on_delay') | float(0) }}"
+        set_value:
+          - action: input_number.set_value
+            target: { entity_id: input_number.demo_grid_power_on_delay }
+            data: { value: "{{ value }}" }
+      - name: "Grid Auto Reset Wait"
+        unique_id: demo_grid_auto_reset_wait_number
+        default_entity_id: number.grid_auto_reset_wait
+        min: 1
+        max: 99
+        step: 1
+        unit_of_measurement: "s"
+        state: "{{ states('input_number.demo_grid_auto_reset_wait') | float(0) }}"
+        set_value:
+          - action: input_number.set_value
+            target: { entity_id: input_number.demo_grid_auto_reset_wait }
+            data: { value: "{{ value }}" }
+      - name: "Grid Auto Reset Limit"
+        unique_id: demo_grid_auto_reset_limit_number
+        default_entity_id: number.grid_auto_reset_limit
+        min: 1
+        max: 30
+        step: 1
+        state: "{{ states('input_number.demo_grid_auto_reset_limit') | float(0) }}"
+        set_value:
+          - action: input_number.set_value
+            target: { entity_id: input_number.demo_grid_auto_reset_limit }
+            data: { value: "{{ value }}" }
+  - switch:
+      - name: "Grid Auto Reclose"
+        unique_id: demo_grid_auto_reclose_switch
+        default_entity_id: switch.grid_auto_reclose
+        state: "{{ is_state('input_boolean.demo_grid_auto_reclose', 'on') }}"
+        turn_on:  [ { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_grid_auto_reclose } } ]
+        turn_off: [ { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_grid_auto_reclose } } ]
+      - name: "Grid Breaker"
+        unique_id: demo_grid_breaker_switch
+        default_entity_id: switch.grid_breaker
+        state: "{{ is_state('input_boolean.demo_grid_breaker', 'on') }}"
+        turn_on:  [ { action: input_boolean.turn_on,  target: { entity_id: input_boolean.demo_grid_breaker } } ]
+        turn_off: [ { action: input_boolean.turn_off, target: { entity_id: input_boolean.demo_grid_breaker } } ]
+  - select:
+      - name: "Grid Initial State"
+        unique_id: demo_grid_initial_state_select
+        default_entity_id: select.grid_initial_state
+        options: "{{ state_attr('input_select.demo_grid_initial_state', 'options') }}"
+        state: "{{ states('input_select.demo_grid_initial_state') }}"
+        select_option:
+          - action: input_select.select_option
+            target: { entity_id: input_select.demo_grid_initial_state }
+            data: { option: "{{ option }}" }
+  - sensor:
+      - name: "Grid Overcurrent Count"
+        unique_id: demo_grid_overcurrent_count
+        default_entity_id: sensor.grid_overcurrent_count
+        icon: mdi:flash-alert
+        state_class: total_increasing
+        state: "{{ states('input_number.demo_grid_overcurrent_count') | int(0) }}"
+      - name: "Grid Lost Current Count"
+        unique_id: demo_grid_lost_current_count
+        default_entity_id: sensor.grid_lost_current_count
+        icon: mdi:flash-off
+        state_class: total_increasing
+        state: "{{ states('input_number.demo_grid_lost_current_count') | int(0) }}"
+      - name: "Grid Fault"
+        unique_id: demo_grid_fault
+        default_entity_id: sensor.grid_fault
+        icon: mdi:alert-circle-outline
+        state: "{{ states('input_select.demo_grid_fault') }}"
+
 sensor:
   - platform: integration
     name: "Grid Energy Import"

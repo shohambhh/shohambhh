@@ -120,5 +120,28 @@ automation:
             - input_boolean.good_night_ac_off
             - input_boolean.good_morning_open_shutters
             - input_boolean.good_morning_kitchen_light
+      - action: input_number.set_value
+        target: { entity_id: input_number.demo_grid_voltage_multiplier }
+        data: { value: 1000 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.demo_grid_current_multiplier }
+        data: { value: 1000 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.demo_grid_voltage_recovery_delay }
+        data: { value: 20 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.demo_grid_overcurrent_recovery_delay }
+        data: { value: 20 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.demo_grid_power_on_delay }
+        data: { value: 5 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.demo_grid_auto_reset_wait }
+        data: { value: 10 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.demo_grid_auto_reset_limit }
+        data: { value: 3 }
+      - action: input_boolean.turn_on
+        target: { entity_id: [input_boolean.demo_grid_auto_reclose, input_boolean.demo_grid_breaker] }
       - action: input_boolean.turn_on
         target: { entity_id: input_boolean.defaults_applied }
