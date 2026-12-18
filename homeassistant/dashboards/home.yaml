@@ -117,7 +117,7 @@ views:
       - { type: entity, entity: input_boolean.shabbat_mode, name: מצב שבת, show_name: true, tap_action: { action: toggle } }
       - { type: entity, entity: zone.home, name: בבית, show_name: true }
       - { type: entity, entity: sensor.grid_power, name: צריכה, show_name: true }
-      - { type: entity, entity: sensor.bill_month_so_far, name: חשבון החודש, show_name: true }
+      - { type: entity, entity: sensor.bill_period_so_far, name: חשבון עד כה, show_name: true }
     sections:
       - type: grid
         cards:
@@ -309,14 +309,15 @@ views:
             vertical: true
             grid_options: { columns: 12, rows: 2 }
           - type: tile
-            entity: sensor.bill_month_so_far
-            name: חשבון החודש עד כה
+            entity: sensor.energy_bill_period
+            name: קוט"ש בתקופה
+            icon: mdi:counter
             vertical: true
             grid_options: { columns: 12, rows: 2 }
           - type: tile
-            entity: sensor.bill_month_projected
-            name: צפי לסוף החודש
-            icon: mdi:crystal-ball
+            entity: sensor.bill_period_so_far
+            name: חשבון משוער עד כה (חודשיים)
+            icon: mdi:receipt-text
             vertical: true
             grid_options: { columns: 24, rows: 2 }
 
@@ -857,8 +858,9 @@ views:
     path: energy
     icon: mdi:lightning-bolt
     type: sections
-    max_columns: 4
-    dense_section_placement: true
+    max_columns: 3
+    dense_section_placement: false
+    # 3 עמודות: עכשיו + התראות | שלוש הפאזות | החשבון (דו-חודשי) + תעריף
     sections:
       - type: grid
         cards:
@@ -890,143 +892,22 @@ views:
             min: 0
             max: 12000
             needle: true
+            grid_options: { columns: 12, rows: 4 }
             segments:
               - { from: 0,    color: "#6FB383" }
               - { from: 4000, color: "#F2A65A" }
               - { from: 7500, color: "#E0784A" }
               - { from: 9500, color: "#D9543A" }
-          - type: tile
-            entity: sensor.cost_per_hour_now
-            name: עלות לשעה בקצב הנוכחי
-            grid_options: { columns: 12 }
-          - type: tile
-            entity: sensor.energy_today
-            name: קוט"ש היום
-            grid_options: { columns: 6 }
-          - type: tile
-            entity: sensor.energy_export_month
-            name: החזרה לרשת החודש
-            icon: mdi:solar-power
-            grid_options: { columns: 6 }
           - type: history-graph
             title: הספק – 24 שעות
             hours_to_show: 24
+            grid_options: { columns: 12, rows: 4 }
             entities:
               - { entity: sensor.grid_power, name: כולל }
-      - type: grid
-        cards:
           - type: heading
-            heading: פאזה A
-            icon: mdi:sine-wave
-          - type: tile
-            entity: sensor.grid_voltage_a
-            name: מתח
-            icon: mdi:flash-triangle
-            vertical: true
-            grid_options: { columns: 4 }
-          - type: tile
-            entity: sensor.grid_current_a
-            name: זרם
-            icon: mdi:current-ac
-            vertical: true
-            grid_options: { columns: 4 }
-          - type: tile
-            entity: sensor.grid_power_a
-            name: הספק
-            icon: mdi:lightning-bolt
-            vertical: true
-            grid_options: { columns: 4 }
-          - type: heading
-            heading: פאזה B
-            icon: mdi:sine-wave
-          - type: tile
-            entity: sensor.grid_voltage_b
-            name: מתח
-            icon: mdi:flash-triangle
-            vertical: true
-            grid_options: { columns: 4 }
-          - type: tile
-            entity: sensor.grid_current_b
-            name: זרם
-            icon: mdi:current-ac
-            vertical: true
-            grid_options: { columns: 4 }
-          - type: tile
-            entity: sensor.grid_power_b
-            name: הספק
-            icon: mdi:lightning-bolt
-            vertical: true
-            grid_options: { columns: 4 }
-          - type: heading
-            heading: פאזה C
-            icon: mdi:sine-wave
-          - type: tile
-            entity: sensor.grid_voltage_c
-            name: מתח
-            icon: mdi:flash-triangle
-            vertical: true
-            grid_options: { columns: 4 }
-          - type: tile
-            entity: sensor.grid_current_c
-            name: זרם
-            icon: mdi:current-ac
-            vertical: true
-            grid_options: { columns: 4 }
-          - type: tile
-            entity: sensor.grid_power_c
-            name: הספק
-            icon: mdi:lightning-bolt
-            vertical: true
-            grid_options: { columns: 4 }
-          - type: history-graph
-            title: מתח לפי פאזה – 24 שעות
-            hours_to_show: 24
-            entities:
-              - { entity: sensor.grid_voltage_a, name: A }
-              - { entity: sensor.grid_voltage_b, name: B }
-              - { entity: sensor.grid_voltage_c, name: C }
-      - type: grid
-        cards:
-          - type: heading
-            heading: חשבון החשמל
-            icon: mdi:receipt-text
-          - type: tile
-            entity: sensor.bill_month_so_far
-            name: חשבון משוער – עד כה
-            icon: mdi:receipt-text
-            grid_options: { columns: 12 }
-          - type: tile
-            entity: sensor.bill_month_projected
-            name: צפי לסוף החודש
-            icon: mdi:crystal-ball
-            grid_options: { columns: 12 }
-          - type: tile
-            entity: sensor.energy_month
-            name: קוט"ש החודש
-            grid_options: { columns: 6 }
-          - type: tile
-            entity: sensor.cost_today
-            name: עלות היום
-            grid_options: { columns: 6 }
-          - type: markdown
-            content: >
-              **איך מחושב?** צריכה מתחילת החודש × מחיר + תשלום קבוע<br>
-              {{ states('sensor.energy_month') | float(0) | round(1) }} קוט"ש × {{ states('input_number.electricity_rate') }} ₪
-              + {{ states('input_number.electricity_fixed_monthly') }} ₪ = **{{ states('sensor.bill_month_so_far') }} ₪**
-              {% if states('input_number.electricity_fixed_monthly') | float(0) == 0 %}<br><ha-alert alert-type="warning">הזינו את התשלום הקבוע החודשי מהחשבון שלכם.</ha-alert>{% endif %}
-          - type: statistics-graph
-            title: צריכה יומית – 14 ימים
-            entities:
-              - { entity: sensor.grid_energy_import, name: קוט"ש }
-            stat_types: [change]
-            chart_type: bar
-            period: day
-            days_to_show: 14
-      - type: grid
-        cards:
-          - type: heading
-            heading: התראות והגדרות
+            heading: התראות
             icon: mdi:bell-alert
+            heading_style: subtitle
           - type: tile
             entity: binary_sensor.grid_voltage_high
             name: מתח גבוה
@@ -1048,14 +929,6 @@ views:
             grid_options: { columns: 6 }
             card_mod: *anim_alert
           - type: entities
-            title: תעריף
-            show_header_toggle: false
-            entities:
-              - entity: input_number.electricity_rate
-                name: מחיר לקוט"ש (כולל מע"מ)
-              - entity: input_number.electricity_fixed_monthly
-                name: תשלום קבוע חודשי
-          - type: entities
             title: ספי התראה
             show_header_toggle: false
             entities:
@@ -1065,12 +938,129 @@ views:
                 name: מתח נמוך מתחת
               - entity: input_number.grid_imbalance_amps
                 name: הפרש זרמים מעל
+      - type: grid
+        cards:
+          - type: heading
+            heading: שלוש הפאזות
+            icon: mdi:sine-wave
+          - type: heading
+            heading: פאזה A
+            icon: mdi:sine-wave
+            heading_style: subtitle
+          - type: tile
+            entity: sensor.grid_voltage_a
+            name: מתח
+            icon: mdi:flash-triangle
+            vertical: true
+            grid_options: { columns: 4, rows: 2 }
+          - type: tile
+            entity: sensor.grid_current_a
+            name: זרם
+            icon: mdi:current-ac
+            vertical: true
+            grid_options: { columns: 4, rows: 2 }
+          - type: tile
+            entity: sensor.grid_power_a
+            name: הספק
+            icon: mdi:lightning-bolt
+            vertical: true
+            grid_options: { columns: 4, rows: 2 }
+          - type: heading
+            heading: פאזה B
+            icon: mdi:sine-wave
+            heading_style: subtitle
+          - type: tile
+            entity: sensor.grid_voltage_b
+            name: מתח
+            icon: mdi:flash-triangle
+            vertical: true
+            grid_options: { columns: 4, rows: 2 }
+          - type: tile
+            entity: sensor.grid_current_b
+            name: זרם
+            icon: mdi:current-ac
+            vertical: true
+            grid_options: { columns: 4, rows: 2 }
+          - type: tile
+            entity: sensor.grid_power_b
+            name: הספק
+            icon: mdi:lightning-bolt
+            vertical: true
+            grid_options: { columns: 4, rows: 2 }
+          - type: heading
+            heading: פאזה C
+            icon: mdi:sine-wave
+            heading_style: subtitle
+          - type: tile
+            entity: sensor.grid_voltage_c
+            name: מתח
+            icon: mdi:flash-triangle
+            vertical: true
+            grid_options: { columns: 4, rows: 2 }
+          - type: tile
+            entity: sensor.grid_current_c
+            name: זרם
+            icon: mdi:current-ac
+            vertical: true
+            grid_options: { columns: 4, rows: 2 }
+          - type: tile
+            entity: sensor.grid_power_c
+            name: הספק
+            icon: mdi:lightning-bolt
+            vertical: true
+            grid_options: { columns: 4, rows: 2 }
+          - type: history-graph
+            title: מתח לפי פאזה – 24 שעות
+            hours_to_show: 24
+            grid_options: { columns: 12, rows: 4 }
+            entities:
+              - { entity: sensor.grid_voltage_a, name: A }
+              - { entity: sensor.grid_voltage_b, name: B }
+              - { entity: sensor.grid_voltage_c, name: C }
+      - type: grid
+        cards:
+          - type: heading
+            heading: חשבון החשמל (דו-חודשי)
+            icon: mdi:receipt-text
+          - type: tile
+            entity: sensor.bill_period_so_far
+            name: חשבון משוער – מתחילת התקופה
+            icon: mdi:receipt-text
+            vertical: true
+            grid_options: { columns: 12, rows: 2 }
+          - type: tile
+            entity: sensor.energy_bill_period
+            name: קוט"ש בתקופה
+            icon: mdi:counter
+            grid_options: { columns: 6 }
+          - type: tile
+            entity: sensor.cost_today
+            name: עלות היום
+            grid_options: { columns: 6 }
+          - type: markdown
+            content: >
+              **איך מחושב?** צריכה מתחילת התקופה (חודשיים) × מחיר + תשלומים קבועים<br>
+              {{ states('sensor.energy_bill_period') | float(0) | round(1) }} קוט"ש × {{ states('input_number.electricity_rate') }} ₪
+              + {{ states('input_number.electricity_fixed_bill') }} ₪ = **{{ states('sensor.bill_period_so_far') }} ₪**
+          - type: statistics-graph
+            title: צריכה יומית – 14 ימים
+            entities:
+              - { entity: sensor.grid_energy_import, name: קוט"ש }
+            stat_types: [change]
+            chart_type: bar
+            period: day
+            days_to_show: 14
+            grid_options: { columns: 12, rows: 4 }
           - type: entities
-            title: דמו (עד חיבור המד)
+            title: תעריף (חברת החשמל)
             show_header_toggle: false
             entities:
+              - entity: input_number.electricity_rate
+                name: מחיר לקוט"ש (כולל מע"מ)
+              - entity: input_number.electricity_fixed_bill
+                name: תשלומים קבועים לחשבון (חודשיים)
               - entity: input_number.demo_grid_power
-                name: הספק מדומה
+                name: "דמו: הספק מדומה (עד חיבור המד)"
   - title: שבת
     path: shabbat
     icon: mdi:candle
@@ -1507,6 +1497,6 @@ views:
             icon: mdi:flash
             grid_options: { columns: 6 }
           - type: tile
-            entity: sensor.bill_month_so_far
-            name: חשבון החודש
+            entity: sensor.bill_period_so_far
+            name: חשבון עד כה
             grid_options: { columns: 6 }

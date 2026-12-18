@@ -2,8 +2,10 @@
 #  חשמל – מד אנרגיה תלת-פאזי EARU (Tuya Local)
 #  עלות, חשבון משוער, והתראות על מתח / נפילת פאזה / חוסר איזון.
 #  לוח האנרגיה של HA: הגדרות > לוחות מחוונים > אנרגיה >
-#    צריכה מהרשת: sensor.grid_energy_import | החזרה: sensor.grid_energy_export
+#    צריכה מהרשת: sensor.grid_energy_import
 #    מחיר: "ישות עם המחיר הנוכחי" = input_number.electricity_rate
+#  החשבון של חברת החשמל הוא דו-חודשי: התקופה מתאפסת כל חודשיים (ינואר, מרץ, מאי...).
+#  אם תקופת החשבון שלכם מתחילה בחודש אחר – משנים את cycle ל-cron (למשל "0 0 1 2/2 *").
 # ============================================================
 
 input_number:
@@ -15,11 +17,11 @@ input_number:
     step: 0.0001
     mode: box
     unit_of_measurement: "ILS/kWh"
-  electricity_fixed_monthly:
-    name: "תשלום קבוע חודשי (₪)"
+  electricity_fixed_bill:
+    name: "תשלומים קבועים לחשבון (חודשיים, ₪)"
     icon: mdi:cash-lock
     min: 0
-    max: 500
+    max: 1000
     step: 0.01
     mode: box
     unit_of_measurement: "₪"
@@ -53,14 +55,10 @@ utility_meter:
     name: "Energy Today"
     source: sensor.grid_energy_import
     cycle: daily
-  energy_month:
-    name: "Energy Month"
+  energy_bill_period:
+    name: "Energy Bill Period"
     source: sensor.grid_energy_import
-    cycle: monthly
-  energy_export_month:
-    name: "Energy Export Month"
-    source: sensor.grid_energy_export
-    cycle: monthly
+    cycle: bimonthly
 
 template:
   - sensor:
@@ -73,42 +71,16 @@ template:
           {{ (states('sensor.energy_today') | float(0)
               * states('input_number.electricity_rate') | float(0)) | round(2) }}
 
-      # חשבון משוער החודש = צריכה מתחילת החודש × מחיר + תשלום קבוע
-      - name: "Bill Month So Far"
-        unique_id: electricity_bill_month_so_far
+      # חשבון משוער לתקופה (חודשיים) = צריכה מתחילת התקופה × מחיר + תשלומים קבועים
+      - name: "Bill Period So Far"
+        unique_id: electricity_bill_period_so_far
         unit_of_measurement: "₪"
         device_class: monetary
         icon: mdi:receipt-text
         state: >
-          {{ (states('sensor.energy_month') | float(0)
+          {{ (states('sensor.energy_bill_period') | float(0)
               * states('input_number.electricity_rate') | float(0)
-              + states('input_number.electricity_fixed_monthly') | float(0)) | round(2) }}
-
-      # צפי לסוף החודש לפי קצב הצריכה עד עכשיו
-      - name: "Bill Month Projected"
-        unique_id: electricity_bill_month_projected
-        unit_of_measurement: "₪"
-        device_class: monetary
-        icon: mdi:crystal-ball
-        state: >
-          {% set month_start = today_at().replace(day=1) %}
-          {% set lr = state_attr('sensor.energy_month', 'last_reset') %}
-          {% set start = [month_start, as_datetime(lr)] | max if lr else month_start %}
-          {% set elapsed = [(now() - start).total_seconds() / 86400, 0.5] | max %}
-          {% set next_month = (month_start + timedelta(days=32)).replace(day=1) %}
-          {% set days_left = (next_month - now()).total_seconds() / 86400 %}
-          {% set kwh = states('sensor.energy_month') | float(0) %}
-          {% set projected_kwh = kwh + kwh / elapsed * days_left %}
-          {{ (projected_kwh * states('input_number.electricity_rate') | float(0)
-              + states('input_number.electricity_fixed_monthly') | float(0)) | round(0) }}
-
-      - name: "Cost Per Hour Now"
-        unique_id: electricity_cost_per_hour
-        unit_of_measurement: "₪/h"
-        icon: mdi:cash-clock
-        state: >
-          {{ (states('sensor.grid_power') | float(0) / 1000
-              * states('input_number.electricity_rate') | float(0)) | round(2) }}
+              + states('input_number.electricity_fixed_bill') | float(0)) | round(2) }}
 
   - binary_sensor:
       - name: "Grid Voltage High"

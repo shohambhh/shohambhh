@@ -2,7 +2,7 @@
 #  ערכי ברירת מחדל – נטענים פעם אחת בלבד, בהפעלה הראשונה.
 #  אחר כך HA זוכר כל שינוי שעשיתם בדשבורד, גם אחרי הפעלה מחדש.
 #  לאיפוס: כבו את "ברירות מחדל נטענו" והפעילו מחדש.
-#  ⚠ תשלום קבוע חודשי = 0 – להזין לפי החשבון (חיבור תלת-פאזי).
+#  תשלומים קבועים לחשבון דו-חודשי: לפי חיבור 3×25 (יולי 2026) – לעדכן לפי גודל החיבור.
 # ============================================================
 input_boolean:
   defaults_applied: { name: "ברירות מחדל נטענו", icon: mdi:check-decagram }
@@ -23,8 +23,8 @@ automation:
         target: { entity_id: input_number.electricity_rate }
         data: { value: 0.6352 }
       - action: input_number.set_value
-        target: { entity_id: input_number.electricity_fixed_monthly }
-        data: { value: 0 }
+        target: { entity_id: input_number.electricity_fixed_bill }
+        data: { value: 84.94 }
       - action: input_number.set_value
         target: { entity_id: input_number.grid_voltage_high }
         data: { value: 253 }
