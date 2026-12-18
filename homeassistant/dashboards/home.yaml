@@ -51,6 +51,22 @@ x-animations:
       ha-card { box-shadow: 0 0 0 1px rgba(79,163,199,.35), 0 10px 32px rgba(79,163,199,.22) !important; }
       {% endif %}
       @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+  climate_compact: &anim_climate_compact
+    # כרטיס מזגן מצומצם: חץ בצד – לחיצה פותחת את כל האפשרויות (מצב, עוצמה, תנודה, טמפ')
+    style: |
+      ha-card { position: relative; }
+      ha-card::after {
+        content: ''; position: absolute; top: 50%; inset-inline-end: 14px;
+        width: 24px; height: 24px; margin-top: -12px; pointer-events: none;
+        background-color: var(--secondary-text-color);
+        -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M15.41 16.58 10.83 12l4.58-4.59L14 6l-6 6 6 6z'/></svg>") center / contain no-repeat;
+        mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M15.41 16.58 10.83 12l4.58-4.59L14 6l-6 6 6 6z'/></svg>") center / contain no-repeat;
+      }
+      {% if not is_state(config.entity, 'off') %}
+      ha-tile-icon { animation: spin 2.4s linear infinite; }
+      ha-card { box-shadow: 0 0 0 1px rgba(79,163,199,.35), 0 10px 32px rgba(79,163,199,.22) !important; }
+      {% endif %}
+      @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
   heat: &anim_heat
     style: |
       {% if is_state(config.entity, 'on') %}
@@ -323,41 +339,33 @@ views:
             entity: light.living_room
             name: סלון
             icon: mdi:ceiling-light
+            vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 6 }
+            grid_options: { columns: 6, rows: 2 }
             card_mod: *anim_light
           - type: tile
             entity: light.dining
             name: פינת אוכל
             icon: mdi:chandelier
+            vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 6 }
+            grid_options: { columns: 6, rows: 2 }
             card_mod: *anim_light
           - type: tile
             entity: climate.ac_central
             name: מזגן מרכזי
             icon: mdi:air-conditioner
-            state_content: [state, current_temperature]
-            features_position: bottom
-            features:
-              - type: climate-hvac-modes
-                hvac_modes: ["off", cool, heat, dry, fan_only, auto]
-              - type: climate-fan-modes
-                style: icons
-                fan_modes: [auto, low, medium, high]
-              - type: climate-swing-modes
-                style: icons
-                swing_modes: ["off", "on"]
-              - type: target-temperature
+            state_content: [state, temperature, fan_mode]
+            tap_action: { action: more-info }       # פותח את כל האפשרויות
+            icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
             grid_options: { columns: 12 }
-            card_mod: *anim_climate
+            card_mod: *anim_climate_compact
           - type: tile
             entity: cover.living_room_shutter
             name: תריס סלון
             features_position: bottom
             features:
               - type: cover-open-close
-              - type: cover-position
             grid_options: { columns: 12 }
             card_mod: *anim_cover
       - type: grid
@@ -371,17 +379,8 @@ views:
             icon: mdi:ceiling-light
             vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 12, rows: 4 }
-            card_mod: *anim_light
-          - type: tile
-            entity: cover.kitchen_shutter
-            name: תריס מטבח
-            features_position: bottom
-            features:
-              - type: cover-open-close
-              - type: cover-position
             grid_options: { columns: 12, rows: 5 }
-            card_mod: *anim_cover
+            card_mod: *anim_light
       - type: grid
         cards:
           - type: heading
@@ -391,9 +390,8 @@ views:
             entity: light.hallway
             name: פרוזדור
             icon: mdi:wall-sconce-flat
-            vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 12, rows: 2 }
+            grid_options: { columns: 12 }
             card_mod: *anim_light
           - type: tile
             entity: light.guest_toilet
@@ -420,17 +418,15 @@ views:
             entity: switch.boiler
             name: דוד
             icon: mdi:water-boiler
-            vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 6, rows: 4 }
+            grid_options: { columns: 6 }
             card_mod: *anim_heat
           - type: tile
             entity: switch.heater_main_bathroom
             name: תנור חימום
             icon: mdi:radiator
-            vertical: true
             tap_action: { action: toggle }
-            grid_options: { columns: 6, rows: 4 }
+            grid_options: { columns: 6 }
             card_mod: *anim_heat
       - type: grid
         cards:
@@ -469,27 +465,17 @@ views:
             entity: climate.ac_parents
             name: מזגן יחידת הורים
             icon: mdi:air-conditioner
-            state_content: [state, current_temperature]
-            features_position: bottom
-            features:
-              - type: climate-hvac-modes
-                hvac_modes: ["off", cool, heat, dry, fan_only, auto]
-              - type: climate-fan-modes
-                style: icons
-                fan_modes: [auto, low, medium, high]
-              - type: climate-swing-modes
-                style: icons
-                swing_modes: ["off", "on"]
-              - type: target-temperature
+            state_content: [state, temperature, fan_mode]
+            tap_action: { action: more-info }       # פותח את כל האפשרויות
+            icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
             grid_options: { columns: 12 }
-            card_mod: *anim_climate
+            card_mod: *anim_climate_compact
           - type: tile
             entity: cover.parents_shutter
             name: תריס חדר הורים
             features_position: bottom
             features:
               - type: cover-open-close
-              - type: cover-position
             grid_options: { columns: 12 }
             card_mod: *anim_cover
       - type: grid
@@ -516,27 +502,17 @@ views:
             entity: climate.ac_bedroom
             name: מזגן
             icon: mdi:air-conditioner
-            state_content: [state, current_temperature]
-            features_position: bottom
-            features:
-              - type: climate-hvac-modes
-                hvac_modes: ["off", cool, heat, dry, fan_only, auto]
-              - type: climate-fan-modes
-                style: icons
-                fan_modes: [auto, low, medium, high]
-              - type: climate-swing-modes
-                style: icons
-                swing_modes: ["off", "on"]
-              - type: target-temperature
+            state_content: [state, temperature, fan_mode]
+            tap_action: { action: more-info }       # פותח את כל האפשרויות
+            icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
             grid_options: { columns: 12 }
-            card_mod: *anim_climate
+            card_mod: *anim_climate_compact
           - type: tile
             entity: cover.bedroom_shutter
             name: תריס
             features_position: bottom
             features:
               - type: cover-open-close
-              - type: cover-position
             grid_options: { columns: 12 }
             card_mod: *anim_cover
       - type: grid
@@ -563,20 +539,11 @@ views:
             entity: climate.ac_mamad
             name: מזגן ממ"ד
             icon: mdi:air-conditioner
-            state_content: [state, current_temperature]
-            features_position: bottom
-            features:
-              - type: climate-hvac-modes
-                hvac_modes: ["off", cool, heat, dry, fan_only, auto]
-              - type: climate-fan-modes
-                style: icons
-                fan_modes: [auto, low, medium, high]
-              - type: climate-swing-modes
-                style: icons
-                swing_modes: ["off", "on"]
-              - type: target-temperature
+            state_content: [state, temperature, fan_mode]
+            tap_action: { action: more-info }       # פותח את כל האפשרויות
+            icon_tap_action: { action: toggle }     # לחיצה על האייקון: הדלקה/כיבוי
             grid_options: { columns: 12 }
-            card_mod: *anim_climate
+            card_mod: *anim_climate_compact
           - type: heading
             heading: חוץ
             icon: mdi:tree
@@ -1351,14 +1318,6 @@ views:
           - type: tile
             entity: cover.living_room_shutter
             name: תריס סלון
-            features_position: bottom
-            features:
-              - type: cover-open-close
-            grid_options: { columns: 12 }
-            card_mod: *anim_cover
-          - type: tile
-            entity: cover.kitchen_shutter
-            name: תריס מטבח
             features_position: bottom
             features:
               - type: cover-open-close

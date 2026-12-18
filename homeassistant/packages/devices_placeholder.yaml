@@ -27,7 +27,6 @@
 #  | תריס – סלון                  | cover.living_room_shutter                   |
 #  | תריס – חדר הורים             | cover.parents_shutter                       |
 #  | תריס – חדר שינה              | cover.bedroom_shutter                       |
-#  | תריס – מטבח                  | cover.kitchen_shutter                       |
 #  | מזגן מרכזי                   | climate.ac_central                          |
 #  |   טמפ'/לחות (HTS2)           | sensor.living_room_temperature / _humidity |
 #  | יחידת הורים                  | climate.ac_parents                          |
@@ -78,7 +77,6 @@ input_number:
   demo_shutter_living_room: { name: "דמו – תריס סלון", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
   demo_shutter_parents: { name: "דמו – תריס חדר הורים", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
   demo_shutter_bedroom: { name: "דמו – תריס חדר שינה", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
-  demo_shutter_kitchen: { name: "דמו – תריס מטבח", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
   demo_grid_power: { name: "דמו – הספק בית", min: 0, max: 15000, step: 50, unit_of_measurement: "W" }
   demo_tablet_battery: { name: "דמו – סוללת טאבלט", min: 0, max: 100, step: 1, unit_of_measurement: "%" }
 
@@ -211,14 +209,6 @@ template:
         close_cover: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_bedroom }, data: { value: 0 } }
         stop_cover: []
         set_cover_position: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_bedroom }, data: { value: "{{ position }}" } }
-      - name: "Kitchen Shutter"
-        unique_id: demo_cover_kitchen
-        device_class: shutter
-        position: "{{ states('input_number.demo_shutter_kitchen') | int(0) }}"
-        open_cover:  { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_kitchen }, data: { value: 100 } }
-        close_cover: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_kitchen }, data: { value: 0 } }
-        stop_cover: []
-        set_cover_position: { action: input_number.set_value, target: { entity_id: input_number.demo_shutter_kitchen }, data: { value: "{{ position }}" } }
   # ---------- מזגנים (הדגמה): כמו SmartIR – כל המצבים, עוצמת מאוורר ותנודה ----------
   #  מצב "אופטימי": המזגן זוכר מה בחרו. SmartIR (Broadlink) יחליף אותם עם אותו entity_id.
   - climate:

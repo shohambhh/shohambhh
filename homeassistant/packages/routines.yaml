@@ -89,9 +89,9 @@ script:
             entity_id: input_boolean.good_morning_open_shutters
             state: "on"
         then:
-          # פתיחה הדרגתית: סלון ומטבח, ואחרי 10 דקות חדרי השינה
+          # פתיחה הדרגתית: סלון, ואחרי 10 דקות חדרי השינה
           - action: cover.set_cover_position
-            target: { entity_id: [cover.living_room_shutter, cover.kitchen_shutter] }
+            target: { entity_id: cover.living_room_shutter }
             data: { position: "{{ states('input_number.good_morning_shutter_position') | int(70) }}" }
           - delay: { minutes: 10 }
           - action: cover.set_cover_position
