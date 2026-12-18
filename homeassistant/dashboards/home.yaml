@@ -150,7 +150,7 @@ views:
                   ha-card { padding: 0 !important; }
                   ha-markdown { padding: 0 !important; margin: 0 !important; }
                 ha-markdown $: |
-                  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+                  ul { list-style: none; margin: 0 !important; padding: 0 !important; padding-inline-start: 0 !important; display: flex; flex-direction: column; gap: 8px; }
                   li, li i { display: flex; align-items: center; gap: 12px; font-style: normal; }
                   li { min-height: 44px; padding: 8px 12px; border-radius: 16px;
                        background: var(--ha-card-background); border: 1px solid var(--ha-card-border-color);
