@@ -73,9 +73,9 @@ x-animations:
   ac_stack: &ac_stack
     style: |
       #root { gap: 0 !important; height: 100%; }
-      #root > * { margin: 0 !important; }
-      #root > *:first-child { flex: 1 1 auto !important; }
-      #root > *:last-child { flex: 0 0 56px !important; }
+      #root > *, #root > hui-card > * { margin: 0 !important; }
+      #root > hui-card:first-child > * { flex: 1 1 auto !important; min-width: 0; }
+      #root > hui-card:last-child > * { flex: 0 0 56px !important; max-width: 56px; }
   heat: &anim_heat
     style: |
       {% if is_state(config.entity, 'on') %}
