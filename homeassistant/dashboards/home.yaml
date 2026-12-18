@@ -221,22 +221,22 @@ views:
             name: בוקר טוב
             icon: mdi:weather-sunny
             tap_action: { action: perform-action, perform_action: script.good_morning }
-            grid_options: { columns: 6, rows: 3 }
+            grid_options: { columns: 6, rows: 4 }
           - type: button
             name: לילה טוב
             icon: mdi:weather-night
             tap_action: { action: perform-action, perform_action: script.good_night }
-            grid_options: { columns: 6, rows: 3 }
+            grid_options: { columns: 6, rows: 4 }
           - type: button
             name: יוצאים
             icon: mdi:home-export-outline
             tap_action: { action: perform-action, perform_action: script.leave_home }
-            grid_options: { columns: 6, rows: 3 }
+            grid_options: { columns: 6, rows: 4 }
           - type: button
             name: הגענו
             icon: mdi:home-import-outline
             tap_action: { action: perform-action, perform_action: script.arrive_home }
-            grid_options: { columns: 6, rows: 3 }
+            grid_options: { columns: 6, rows: 4 }
       - type: grid
         column_span: 2          # יומן + מזג אוויר באותו עמוד רחב – כך אין חללים ריקים בטאבלט
         cards:
