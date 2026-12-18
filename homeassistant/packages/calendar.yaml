@@ -90,4 +90,17 @@ template:
         icon: mdi:calendar-today
         state: "{{ agenda['calendar.family'].events | count }}"
         attributes:
-          events: "{{ agenda['calendar.family'].events | sort(attribute='start') | list }}"
+          # לכל אירוע: שעה, שם, מיקום, ומצב – past (עבר) / live (עכשיו) / next (בהמשך) / all (כל היום)
+          items: >-
+            {%- set ns = namespace(out=[]) -%}
+            {%- for e in agenda['calendar.family'].events | sort(attribute='start') -%}
+              {%- if 'T' not in (e.start | string) -%}
+                {%- set t = 'כל היום' -%}{%- set st = 'all' -%}
+              {%- else -%}
+                {%- set s = e.start | as_datetime | as_local -%}{%- set en = e.end | as_datetime | as_local -%}
+                {%- set t = s.strftime('%H:%M') -%}
+                {%- set st = 'past' if en < now() else ('live' if s <= now() else 'next') -%}
+              {%- endif -%}
+              {%- set ns.out = ns.out + [{'time': t, 'summary': e.summary, 'location': e.get('location', '') or '', 'status': st}] -%}
+            {%- endfor -%}
+            {{ ns.out }}
