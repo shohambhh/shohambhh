@@ -929,13 +929,27 @@ views:
             grid_options: { columns: 6 }
             card_mod: *anim_alert
           # ---- הגדרות המכשיר (כיול, ספים, תעריף) – נעול בקוד, נפתח ל-5 דקות ----
-          - type: tile
-            entity: lock.energy_settings
-            name: הגדרות מד החשמל
-            icon: mdi:shield-lock
-            state_content: state
-            tap_action: { action: toggle }      # מבקש קוד לפתיחה
-            grid_options: { columns: 12 }
+          # נעול: לחיצה מבקשת קוד. פתוח: כפתור "נעל עכשיו" (בלי קוד) + ננעל לבד אחרי 5 דקות
+          - type: conditional
+            conditions:
+              - { condition: state, entity: input_boolean.energy_settings_unlocked, state: "off" }
+            card:
+              type: tile
+              entity: lock.energy_settings
+              name: הגדרות מד החשמל
+              icon: mdi:shield-lock
+              state_content: state
+              tap_action: { action: toggle }
+          - type: conditional
+            conditions:
+              - { condition: state, entity: input_boolean.energy_settings_unlocked, state: "on" }
+            card:
+              type: tile
+              entity: input_boolean.energy_settings_unlocked
+              name: נעל עכשיו
+              icon: mdi:lock
+              hide_state: true
+              tap_action: { action: perform-action, perform_action: input_boolean.turn_off, target: { entity_id: input_boolean.energy_settings_unlocked } }
           - type: conditional
             conditions:
               - { condition: state, entity: input_boolean.energy_settings_unlocked, state: "on" }
