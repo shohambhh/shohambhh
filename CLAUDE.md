@@ -79,8 +79,7 @@ Local Calendar (או Google Calendar) עם כרטיס יומן בדשבורד.
 5. **טאבלט** – תצוגה מותאמת למסך הקיר (Kiosk Mode).
 
 ## מה נבנה ומה הוחלט (עדכון)
-- סגנון: ערכת נושא **Midnight Bento** (`themes/midnight_bento.yaml`, עוצבה עם UI/UX Pro Max – Slate כהה, Bento, ירוק לפעיל) היא ברירת המחדל. הקודמת:
-  ערכת נושא **Glass Home** (`themes/glass_home.yaml`) – זכוכית חלבית עם נגיעות חמות, בהיר + כהה.
+- סגנון: ערכת נושא **Glass Home** (`themes/glass_home.yaml`) – זכוכית חלבית עם נגיעות חמות, בהיר + כהה.
   טשטוש ואנימציות דרך **card-mod** (Marketplace – החנות המובנית שהחליפה את HACS; הקבצים ב-`/local/community/`). האנימציות מוגדרות פעם אחת בראש `dashboards/home.yaml`
   (`x-animations`) ומשמשות דרך YAML anchors: תריס (חלון עם שלבים זזים), אור (זוהר), מזגן (מאוורר מסתובב),
   תנור/דוד (פעימה), שואב (תנועה), התראת חשמל (הבהוב).
